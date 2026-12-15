@@ -1,6 +1,6 @@
 # HeatBar
 
-A [Fan Control](https://github.com/Rem0o/FanControl.Releases) plugin that turns the RGB light bars on your RAM sticks into **temperature gauges** through [OpenRGB](https://openrgb.org).
+A [Fan Control](https://github.com/Rem0o/FanControl.Releases) plugin that turns addressable RGB into **temperature gauges** through [OpenRGB](https://openrgb.org). It's made for the light bars on RAM sticks, but works on anything OpenRGB can control LED by LED: fans, LED strips, a GPU or motherboard zone.
 
 - **Idle:** your RAM keeps its normal lighting (an OpenRGB profile or a fixed color).
 - **Under load** (for example, the GPU warms up when a game starts): the sticks switch to gauges that fill up from the bottom as the temperature rises.
