@@ -34,10 +34,9 @@ LEDs don't look linear: 15% often looks brighter than you'd expect, so start low
 
 With `"SmoothFill": true` (the default), the next LED fades in gradually as the temperature approaches it, so the gauge creeps up the bar instead of jumping one LED at a time.
 
-<!-- Screenshots: add photos of idle / gauges here -->
 | Idle | Gauges |
 |---|---|
-| *(screenshot placeholder)* | *(screenshot placeholder)* |
+| ![RAM sticks on their normal orange lighting](docs/guide/images/01-ram-idle.png) | ![Redline gauges: GPU stick at 70%, CPU stick at 100%](docs/guide/images/00-ram-gauges.png) |
 
 ## How it works
 
