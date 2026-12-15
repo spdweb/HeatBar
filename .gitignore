@@ -1,0 +1,12 @@
+bin/
+obj/
+dist/
+.vs/
+*.user
+# Fan Control's API assembly is not ours to redistribute: copy it from your Fan Control install.
+lib/FanControl.Plugins.*
+release/
+old-ramgauges-plugin/
+# Personal notes, kept local
+BRIEF.md
+SETUP.md

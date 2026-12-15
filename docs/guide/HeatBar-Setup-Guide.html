@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HeatBar Setup Guide</title>
+<style>
+  @page { size: Letter; margin: 0.7in 0.75in; }
+  :root { --accent: #c62828; --ink: #1d1d1f; --muted: #5f6368; --line: #d9dce1; --soft: #f5f6f8; }
+  * { box-sizing: border-box; }
+  body { font: 11pt/1.5 "Segoe UI", system-ui, sans-serif; color: var(--ink); margin: 0 auto; max-width: 8in; padding: 0 0.25in; }
+  h1, h2, h3 { line-height: 1.2; }
+  h1 { font-size: 30pt; margin: 0 0 6pt; }
+  h2 { font-size: 18pt; margin: 0 0 8pt; padding-bottom: 4pt; border-bottom: 3px solid var(--accent); break-after: avoid; }
+  h3 { font-size: 13pt; margin: 18pt 0 6pt; break-after: avoid; }
+  section.part { break-before: page; }
+  p, li { orphans: 3; widows: 3; }
+  code, kbd { font-family: "Cascadia Mono", Consolas, monospace; font-size: 9.5pt; }
+  code { background: var(--soft); border: 1px solid var(--line); border-radius: 3px; padding: 0 3px; }
+  kbd { border: 1px solid #aaa; border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; background: #fff; }
+  pre { background: #1e1e1e; color: #e8e8e8; padding: 8pt 10pt; border-radius: 6px; white-space: pre-wrap; break-inside: avoid; font-size: 9.5pt; }
+  pre code { background: none; border: 0; padding: 0; color: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 10pt; break-inside: avoid; font-size: 10pt; }
+  th, td { border: 1px solid var(--line); padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  ol.steps { padding-left: 0; list-style: none; counter-reset: step; }
+  ol.steps > li { counter-increment: step; position: relative; padding-left: 30pt; margin: 0 0 9pt; }
+  ol.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 20pt; height: 20pt; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 700; text-align: center; line-height: 20pt; font-size: 10pt; }
+  .note, .tip, .warn { border-left: 4px solid; padding: 6pt 10pt; margin: 8pt 0; border-radius: 0 4px 4px 0; break-inside: avoid; }
+  .tip { border-color: #2e7d32; background: #edf7ee; }
+  .note { border-color: #1565c0; background: #eaf2fc; }
+  .warn { border-color: #e65100; background: #fff3e6; }
+  .tip b:first-child, .note b:first-child, .warn b:first-child { margin-right: 4pt; }
+  figure.shot { margin: 8pt 0 12pt; break-inside: avoid; text-align: center; }
+  figure.shot img { max-width: 100%; max-height: 4.2in; border: 1px solid var(--line); border-radius: 4px; }
+  figure.shot figcaption { font-size: 9pt; color: var(--muted); margin-top: 3pt; }
+  figure.shot.missing img { display: none; }
+  figure.shot.missing::before { content: "SCREENSHOT TO ADD\A images/" attr(data-file); white-space: pre; display: block;
+    border: 2px dashed #b0b4ba; border-radius: 6px; padding: 26pt 10pt; color: #8a8f96; font: 600 10pt/1.6 "Segoe UI", sans-serif; background: #fafbfc; }
+  .cover { text-align: center; padding-top: 1.4in; }
+  .cover .sub { font-size: 14pt; color: var(--muted); margin-bottom: 24pt; }
+  .cover .bar { display: inline-flex; gap: 6pt; margin: 18pt 0; }
+  .cover .bar span { width: 26pt; height: 80pt; border-radius: 5pt; display: flex; flex-direction: column-reverse; overflow: hidden; background: #2a2a2a; }
+  .cover .bar i { display: block; height: 10%; }
+  .toc { text-align: left; max-width: 4.5in; margin: 28pt auto 0; }
+  .toc li { margin: 2pt 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  .small { font-size: 9.5pt; color: var(--muted); }
+  .check li { list-style: "\2610  "; }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<div class="cover">
+  <h1>HeatBar</h1>
+  <div class="sub">Turn your RGB RAM into temperature gauges.<br>Step-by-step setup guide for Fan Control and OpenRGB.</div>
+  <div class="bar" aria-hidden="true">
+    <span><i style="background:#00ff00"></i><i style="background:#39ff00"></i><i style="background:#71ff00"></i><i style="background:#aaff00"></i><i style="background:#e3ff00"></i><i style="background:#ffdc00"></i><i style="background:#262626"></i><i style="background:#262626"></i><i style="background:#262626"></i><i style="background:#262626"></i></span>
+    <span><i style="background:#00ff00"></i><i style="background:#39ff00"></i><i style="background:#71ff00"></i><i style="background:#aaff00"></i><i style="background:#e3ff00"></i><i style="background:#ffdc00"></i><i style="background:#ff9500"></i><i style="background:#ff4e00"></i><i style="background:#262626"></i><i style="background:#262626"></i></span>
+  </div>
+  <figure class="shot" data-file="00-ram-gauges.png" style="max-width:4.5in;margin:0 auto">
+    <img src="images/00-ram-gauges.png" alt="RAM sticks showing HeatBar gauges" onerror="this.parentNode.classList.add('missing')">
+    <figcaption>The Redline gauges: GPU stick at 70%, CPU stick at 100%</figcaption>
+  </figure>
+  <ol class="toc">
+    <li>What HeatBar does</li>
+    <li>What you need</li>
+    <li>Part 1 · Set up OpenRGB</li>
+    <li>Part 2 · Install Fan Control</li>
+    <li>Part 3 · Install HeatBar</li>
+    <li>Part 4 · Create the curves in Fan Control</li>
+    <li>Part 5 · Test it</li>
+    <li>Customize the look</li>
+    <li>More than two sticks</li>
+    <li>Troubleshooting</li>
+    <li>Quick reference</li>
+  </ol>
+</div>
+
+<!-- ============================== INTRO ============================== -->
+<section class="part">
+<h2>What HeatBar does</h2>
+<p>Most of the time your RAM keeps its normal lighting. When you start a game and your computer warms up, the light bars on your RAM sticks turn into <b>temperature gauges</b>: for example, one stick shows the CPU temperature and the other the GPU temperature. The hotter it gets, the higher the gauge climbs. When everything cools down, your normal lighting comes back by itself.</p>
+
+<div class="two">
+  <figure class="shot" data-file="01-ram-idle.png"><img src="images/01-ram-idle.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>Idle: your normal lighting</figcaption></figure>
+  <figure class="shot" data-file="00-ram-gauges.png"><img src="images/00-ram-gauges.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>Gaming: the gauges</figcaption></figure>
+</div>
+
+<h3>How the pieces fit together</h3>
+<p>HeatBar uses two free programs that work together:</p>
+<table>
+  <tr><th style="width:24%">Program</th><th>What it does here</th></tr>
+  <tr><td><b>OpenRGB</b></td><td>Controls the RGB lighting on your RAM (and other parts). HeatBar sends it the gauge colors.</td></tr>
+  <tr><td><b>Fan Control</b></td><td>Reads your temperatures. HeatBar plugs into it, and you tell it with simple "curves" when to show the gauges and how full they should be.</td></tr>
+  <tr><td><b>HeatBar</b></td><td>The plugin that connects the two: it takes the values from Fan Control and paints the gauges through OpenRGB.</td></tr>
+</table>
+
+<h2 style="margin-top:20pt">What you need</h2>
+<ul class="check">
+  <li>Windows 10 or 11</li>
+  <li>RAM with RGB lighting that OpenRGB supports (most Corsair, G.Skill, Kingston/HyperX, TeamGroup and similar RGB RAM)</li>
+  <li>About 30 minutes</li>
+  <li>Administrator rights on the PC (to copy the plugin into Fan Control's folder)</li>
+</ul>
+
+<div class="warn"><b>Before you start:</b> close other RGB programs that control your RAM, such as Corsair iCUE, Armoury Crate, G.Skill Trident Z Lighting Control or MSI Mystic Light. Two programs controlling the same RAM at once fight each other and can cause flickering or errors.</div>
+</section>
+
+<!-- ============================== PART 1 OPENRGB ============================== -->
+<section class="part">
+<h2>Part 1 · Set up OpenRGB</h2>
+
+<h3>1.1 Install OpenRGB</h3>
+<ol class="steps">
+  <li>Go to <b>openrgb.org</b>, open <b>Download</b>, and get the Windows version.</li>
+  <li>Install it (or unzip it to a folder you'll keep, for example <code>C:\OpenRGB</code>).</li>
+  <li>Start OpenRGB. The first time, it searches for your RGB hardware; this can take a minute. If Windows asks to install a driver it needs to reach your RAM, allow it.</li>
+</ol>
+
+<h3>1.2 Check that your RAM shows up</h3>
+<ol class="steps">
+  <li>On the <b>Devices</b> tab, look for your RAM in the list on the left. Each stick appears as its own device, often all with the same name.</li>
+  <li>Click one and pick a color. The stick should change color. That confirms OpenRGB can control it.</li>
+</ol>
+<figure class="shot" data-file="10-openrgb-devices-ram.png"><img src="images/10-openrgb-devices-ram.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>OpenRGB's Devices tab: two RAM sticks at the top of the list</figcaption></figure>
+<div class="note"><b>RAM not listed?</b> Check OpenRGB's supported-devices list on openrgb.org, make sure no other RGB software is running, and restart OpenRGB. HeatBar can only use RAM that OpenRGB can control.</div>
+
+<h3>1.3 Save your normal lighting as a profile</h3>
+<p>HeatBar puts your lighting back when the gauges turn off by loading an OpenRGB <b>profile</b>. Set up the lighting you normally want (RAM, fans, motherboard and so on), then save it:</p>
+<ol class="steps">
+  <li>Set your colors the way you like them on the Devices tab.</li>
+  <li>At the bottom of the window, click the small <b>arrow</b> next to <b>Save Profile</b> and choose <b>Save Profile As...</b></li>
+  <li>Under <b>Create a new profile</b>, type <code>Normal</code> and click <b>OK</b>. HeatBar looks for a profile with that name by default. (Any other name works too; you'd then type it in HeatBar's settings in step 3.2.)</li>
+</ol>
+<figure class="shot" data-file="11-openrgb-save-profile.png"><img src="images/11-openrgb-save-profile.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>Save Profile As: naming the new profile</figcaption></figure>
+<ol class="steps" start="4">
+  <li>The <b>Profile Editor</b> opens. Under <b>Device States</b>, click <b>Select All</b> so every device has a tick under <b>Include In Profile</b>, then click <b>OK</b>.</li>
+</ol>
+<figure class="shot" data-file="11b-openrgb-profile-editor.png"><img src="images/11b-openrgb-profile-editor.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>The Profile Editor with all devices ticked</figcaption></figure>
+<div class="warn"><b>Don't skip Select All.</b> The devices start unticked. A profile with nothing ticked saves no colors, and HeatBar can't bring your lighting back. Also, clicking <b>Save Profile</b> itself (not the arrow) overwrites the profile that's active now.</div>
+
+<h3>1.4 Check the SDK server</h3>
+<p>The <b>SDK server</b> is how other programs, like HeatBar, talk to OpenRGB. In OpenRGB 1.1 it's built into the OpenRGB <b>service</b>, which runs in the background and starts with Windows, so there's nothing to switch on. To check it:</p>
+<ol class="steps">
+  <li>Open the <b>SDK Client</b> tab. It should list <code>127.0.0.1: OpenRGB 1.1</code>. That's the OpenRGB window connected to the service on port <code>6742</code>, the same way HeatBar connects.</li>
+</ol>
+<figure class="shot" data-file="12-openrgb-sdk-client.png"><img src="images/12-openrgb-sdk-client.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>The SDK Client tab, connected to the OpenRGB service</figcaption></figure>
+<div class="tip"><b>Older OpenRGB (0.9 and earlier):</b> open the <b>SDK Server</b> tab and click <b>Start Server</b> instead. Then, under <b>Settings</b>, turn on <b>start at login</b>, <b>start minimized</b> and <b>start server</b> so it's running every time.</div>
+
+<h3>1.5 Load your profile when Windows starts</h3>
+<ol class="steps">
+  <li>Open the <b>Settings</b> tab, then <b>General Settings</b>, and scroll to <b>Profile Manager</b>.</li>
+  <li>Tick <b>Load Profile on Service Startup</b>, <b>Load Profile on Open</b> and <b>Load Profile on Resume</b>, and pick <code>Normal</code> in each box.</li>
+</ol>
+<figure class="shot" data-file="13-openrgb-startup-settings.png"><img src="images/13-openrgb-startup-settings.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>Profile Manager: load Normal at startup, on open and on resume</figcaption></figure>
+</section>
+
+<!-- ============================== PART 2 FAN CONTROL ============================== -->
+<section class="part">
+<h2>Part 2 · Install Fan Control</h2>
+<p>Fan Control is a free fan-control program by Rem0o. HeatBar runs inside it.</p>
+<ol class="steps">
+  <li>Go to <b>getfancontrol.com</b> (or the <b>Rem0o/FanControl.Releases</b> page on GitHub) and download the latest version. HeatBar needs the <b>.NET 10</b> version, <b>V289 or newer</b>.</li>
+  <li>Install it. The default folder is <code>C:\Program Files (x86)\FanControl</code>.</li>
+  <li>Start Fan Control and let it finish its first-run setup. It finds your temperature sensors and fans.</li>
+  <li>Note the name of your <b>GPU temperature</b> and <b>CPU temperature</b> sensors; you'll pick them in Part 4.</li>
+</ol>
+<figure class="shot" data-file="20-fancontrol-main.png"><img src="images/20-fancontrol-main.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>Fan Control's main window after the first run</figcaption></figure>
+<div class="note"><b>Already use Fan Control for your fans?</b> Nothing in this guide changes your existing fan curves. HeatBar only adds new controls of its own.</div>
+</section>
+
+<!-- ============================== PART 3 INSTALL HEATBAR ============================== -->
+<section class="part">
+<h2>Part 3 · Install HeatBar</h2>
+
+<h3>3.1 Download</h3>
+<ol class="steps">
+  <li>Download <code>HeatBar-&lt;version&gt;.zip</code> from the <b>Releases</b> page of the HeatBar GitHub project.</li>
+  <li>Right-click the zip, choose <b>Properties</b>, tick <b>Unblock</b> if it's there, and click <b>OK</b>. (This stops Windows from blocking the plugin because it came from the internet.)</li>
+  <li>Right-click the zip and choose <b>Extract All</b>. You'll get:
+    <table>
+      <tr><td><code>FanControl.HeatBar.dll</code></td><td>the plugin</td></tr>
+      <tr><td><code>HeatBar.json</code></td><td>the settings file</td></tr>
+      <tr><td><code>HeatBarProbe.exe</code></td><td>a helper for finding and testing your RAM (optional)</td></tr>
+      <tr><td><code>HeatBar-Setup-Guide.pdf</code>, <code>README.md</code>, <code>LICENSE</code></td><td>documentation</td></tr>
+    </table>
+  </li>
+</ol>
+
+<h3>3.2 Edit the settings</h3>
+<p>If you named your OpenRGB profile <code>Normal</code> and have two RGB sticks, <b>you can skip this step</b>: the default settings already fit.</p>
+<p>Otherwise, open <code>HeatBar.json</code> in <b>Notepad</b> (right-click → <b>Open with</b> → Notepad) and change the profile name:</p>
+<pre><code>"Idle": {
+  "ProfileName": "Normal",    &lt;-- the profile you saved in step 1.3
+  "Color": "FF5A00"           &lt;-- used only if that profile can't be found
+},</code></pre>
+<p>Save the file. The default settings use your <b>first</b> RGB stick for the CPU gauge and your <b>second</b> for the GPU gauge, in the order OpenRGB lists them. You can check and change that in 3.4.</p>
+<div class="warn"><b>Careful with the quotes and commas.</b> Change only the text between the quotes. If HeatBar finds a mistake in the file, it writes the line number to Fan Control's log (see Troubleshooting).</div>
+
+<h3>3.3 Copy the plugin into Fan Control</h3>
+<ol class="steps">
+  <li><b>Close Fan Control completely</b>: right-click its icon in the system tray (next to the clock) and choose <b>Exit</b>.</li>
+  <li>Open <code>C:\Program Files (x86)\FanControl\Plugins</code> in File Explorer.</li>
+  <li>Copy <code>FanControl.HeatBar.dll</code> and <code>HeatBar.json</code> into it. Windows asks for administrator permission; click <b>Continue</b>.</li>
+  <li>Start Fan Control again.</li>
+</ol>
+<figure class="shot" data-file="30-plugins-folder.png"><img src="images/30-plugins-folder.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>The two files in Fan Control's Plugins folder</figcaption></figure>
+<p>Scroll to the <b>Controls</b> section in Fan Control. You should now see three new cards: <b>HeatBar - Enable</b>, <b>HeatBar - CPU</b> and <b>HeatBar - GPU</b>.</p>
+<figure class="shot" data-file="31-fancontrol-heatbar-controls.png"><img src="images/31-fancontrol-heatbar-controls.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>The three HeatBar control cards at the end of the Controls row</figcaption></figure>
+<div class="note"><b>"Pair speed sensor" in red under the HeatBar cards?</b> That's normal. It's meant for real fans; HeatBar's controls have no speed sensor. Ignore it.</div>
+
+<h3>3.4 Optional: check which stick is which</h3>
+<p>Want to see which physical stick shows CPU and which shows GPU, or check which end is the "bottom"? Use <b>HeatBarProbe</b>:</p>
+<ol class="steps">
+  <li>In Fan Control, turn off the <b>HeatBar - Enable</b> card's toggle for now (so it doesn't repaint the RAM during the test).</li>
+  <li>Open the folder where you extracted the zip, right-click an empty spot and choose <b>Open in Terminal</b>.</li>
+  <li>Type this and press <kbd>Enter</kbd>:
+<pre><code>.\HeatBarProbe identify 20</code></pre>
+    For 20 seconds, the <b>CPU</b> stick turns <b>blue</b> and the <b>GPU</b> stick <b>magenta</b>. On each, one <b>white</b> LED marks the <b>bottom</b> of the gauge. Then your normal lighting comes back.</li>
+  <li>Turn the <b>HeatBar - Enable</b> toggle back on.</li>
+</ol>
+<figure class="shot" data-file="32-probe-identify.png"><img src="images/32-probe-identify.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>HeatBarProbe identify in the terminal</figcaption></figure>
+<table>
+  <tr><th>What you saw</th><th>What to change in <code>HeatBar.json</code></th></tr>
+  <tr><td>White LED at the <b>top</b></td><td>Change <code>"FillFrom": "FirstLed"</code> to <code>"FillFrom": "LastLed"</code> on that gauge.</td></tr>
+  <tr><td>CPU and GPU on the wrong sticks</td><td>Swap the <code>"Index": 0</code> and <code>"Index": 1</code> of the two gauges.</td></tr>
+</table>
+<p class="small">After editing <code>HeatBar.json</code>, copy it into the Plugins folder again and restart Fan Control.</p>
+</section>
+
+<!-- ============================== PART 4 CURVES ============================== -->
+<section class="part">
+<h2>Part 4 · Create the curves in Fan Control</h2>
+<p>A <b>curve</b> turns a temperature into a percentage. HeatBar's controls work like fans: you give each one a curve. You'll make three:</p>
+<table>
+  <tr><th>Curve</th><th>Type</th><th>Sensor</th><th>Settings (examples)</th><th>Use it on</th></tr>
+  <tr><td>HeatBar GPU Trigger</td><td>Trigger</td><td>GPU temperature</td><td>Idle temp 40&nbsp;°C, Load temp 45&nbsp;°C<br>Idle speed 0%, Load speed 100%</td><td>HeatBar - Enable</td></tr>
+  <tr><td>HeatBar CPU</td><td>Linear</td><td>CPU temperature</td><td>Min 35&nbsp;°C → 0%<br>Max 80&nbsp;°C → 100%</td><td>HeatBar - CPU</td></tr>
+  <tr><td>HeatBar GPU</td><td>Linear</td><td>GPU temperature</td><td>Min 45&nbsp;°C → 0%<br>Max 83&nbsp;°C → 100%</td><td>HeatBar - GPU</td></tr>
+</table>
+
+<h3>4.1 The trigger: when the gauges turn on</h3>
+<ol class="steps">
+  <li>In the <b>Curves</b> section, click <b>+</b> and choose <b>Trigger</b>. Name it <code>HeatBar GPU Trigger</code>.</li>
+  <li>Pick your <b>GPU temperature</b> as the <b>Temperature source</b>, then click the <b>&#8964;</b> arrow at the bottom right of the card to show its settings.</li>
+  <li>Set <b>Load temp.</b> to <b>45&nbsp;°C</b> and <b>Load speed</b> to <b>100%</b>: above 45&nbsp;°C the gauges turn on.</li>
+  <li>Set <b>Idle temp.</b> to <b>40&nbsp;°C</b> and <b>Idle speed</b> to <b>0%</b>: they turn off again only after it cools below 40&nbsp;°C. The gap stops the lights flickering when the temperature hovers around one value.</li>
+</ol>
+<figure class="shot" data-file="40-curve-trigger.png"><img src="images/40-curve-trigger.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>The trigger curve</figcaption></figure>
+<div class="note"><b>Why 0% and 100%?</b> HeatBar shows the gauges when the Enable control is at 50% or more. 0% and 100% keep it clearly on one side.</div>
+
+<h3>4.2 The gauge curves: how full each gauge is</h3>
+<ol class="steps">
+  <li>Click <b>+</b>, choose <b>Linear</b>, name it <code>HeatBar CPU</code>, and pick your <b>CPU temperature</b>.</li>
+  <li>Click the <b>&#8964;</b> arrow to open the card. Set <b>Min. temp.</b> (gauge empty) and <b>Max. temp.</b> (gauge full), with <b>Min speed 0%</b> and <b>Max speed 100%</b>.</li>
+  <li>Do the same for <code>HeatBar GPU</code> with your <b>GPU temperature</b>.</li>
+</ol>
+<figure class="shot" data-file="41-curve-linear.png"><img src="images/41-curve-linear.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>A linear gauge curve</figcaption></figure>
+<div class="tip"><b>Picking the range:</b> set the minimum a little below where that part sits while gaming, and the maximum near its hot limit (GPUs often around 80–85&nbsp;°C). A motherboard "CPU" sensor near the socket reads much lower and slower than the CPU itself, so it may need a smaller range, for example 30–50&nbsp;°C. Play a game, see where the temperatures settle, and adjust.</div>
+
+<h3>4.3 Connect the curves to the HeatBar controls</h3>
+<ol class="steps">
+  <li>In <b>Controls</b>, on <b>HeatBar - Enable</b>, select <code>HeatBar GPU Trigger</code>.</li>
+  <li>On <b>HeatBar - CPU</b>, select <code>HeatBar CPU</code>. On <b>HeatBar - GPU</b>, select <code>HeatBar GPU</code>.</li>
+  <li>Make sure all three cards are <b>switched on</b>.</li>
+  <li>On each card, click the <b>&#8964;</b> arrow to open its settings. Raise <b>Step up</b> and <b>Step down</b> (click <b>+</b>) so the gauges keep up with the temperature. Keep <b>Start %</b> and <b>Stop %</b> at <b>0 %</b>, and <b>Adjustments</b> at <b>0 – 100 %</b> with <b>0%</b>. Otherwise the gauges lag behind or never reach empty.</li>
+</ol>
+<figure class="shot" data-file="42-controls-assigned.png"><img src="images/42-controls-assigned.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>The HeatBar cards with their curves selected</figcaption></figure>
+<figure class="shot" data-file="43-control-card-settings.png"><img src="images/43-control-card-settings.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>Step up / Step down on a control card</figcaption></figure>
+
+<h3>4.4 Optional: turn on from the CPU too</h3>
+<p>The trigger above only watches the GPU. To also turn the gauges on when the <b>CPU</b> gets warm (for example in a CPU-heavy game):</p>
+<ol class="steps">
+  <li>Make a second <b>Trigger</b> curve named <code>HeatBar CPU Trigger</code> on your CPU temperature, with its own idle/load temperatures and 0% / 100%.</li>
+  <li>Click <b>+</b>, choose <b>Mix</b> and name it <code>HeatBar Mix</code>. Set <b>Function</b> to <b>Max</b>, then use <b>Add fan curve</b> to add both triggers.</li>
+  <li>On <b>HeatBar - Enable</b>, select <code>HeatBar Mix</code> instead.</li>
+</ol>
+<figure class="shot" data-file="44-curve-mix.png"><img src="images/44-curve-mix.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>A Mix curve combining two triggers with Max</figcaption></figure>
+</section>
+
+<!-- ============================== PART 5 TEST ============================== -->
+<section class="part">
+<h2>Part 5 · Test it</h2>
+<ol class="steps">
+  <li>Start a game (or a GPU stress test). Once the GPU passes the trigger's load temperature, both sticks switch to gauges.</li>
+  <li>As things heat up, the gauges climb. Watch the temperatures in Fan Control and see where they settle.</li>
+  <li>Close the game. Once the GPU cools below the idle temperature, your normal lighting comes back.</li>
+</ol>
+<h3>Check the log</h3>
+<p>Fan Control keeps a log at <code>C:\Program Files (x86)\FanControl\log.txt</code>. HeatBar's lines start with <code>[HeatBar]</code>. A healthy start looks like:</p>
+<pre><code>[HeatBar] Loaded ...\Plugins\HeatBar.json: 2 gauge(s)
+[HeatBar] Connected to OpenRGB at 127.0.0.1:6742 (protocol 4)
+[HeatBar] Gauge 'HeatBar - CPU' -> OpenRGB device #0 ... style Redline (Smooth)
+[HeatBar] Gauge 'HeatBar - GPU' -> OpenRGB device #1 ... style Redline (Smooth)
+[HeatBar] Gauges on
+[HeatBar] Gauges off, idle lighting restored</code></pre>
+<p>Now fine-tune the curves until the gauges look right for your PC.</p>
+</section>
+
+<!-- ============================== CUSTOMIZE ============================== -->
+<section class="part">
+<h2>Customize the look</h2>
+<p>All of these go in <code>HeatBar.json</code>, inside each gauge's <code>{ ... }</code> block. After a change, copy the file into the Plugins folder again and restart Fan Control.</p>
+
+<h3>Gauge style</h3>
+<table>
+  <tr><th style="width:30%">Setting</th><th>Looks like</th></tr>
+  <tr><td><code>"Style": "Redline"</code><br><code>"Blend": "Smooth"</code></td><td>Dim background; LEDs light up from the bottom, shifting smoothly from <b>green</b> through <b>yellow</b> to <b>red</b> at the top, like a race car's shift lights. (Default.)</td></tr>
+  <tr><td><code>"Style": "Redline"</code><br><code>"Blend": "Thirds"</code></td><td>Same, but in three solid bands: green, yellow, red.</td></tr>
+  <tr><td><code>"Style": "Thermometer"</code></td><td>Green bar that fills with red from the bottom, like a mercury thermometer. Colors set with <code>EmptyColor</code> and <code>FillColor</code>.</td></tr>
+</table>
+
+<h3>Background color and brightness</h3>
+<p>The background is the unlit part of the bar. <code>EmptyColor</code> is any color as six hex digits (<code>RRGGBB</code>); <code>EmptyBrightness</code> is 0–100%.</p>
+<table>
+  <tr><th>You want</th><th>Add to the gauge</th></tr>
+  <tr><td>Dim white (Redline default)</td><td><i>nothing</i></td></tr>
+  <tr><td>No background, dark until it lights up</td><td><code>"EmptyBrightness": 0</code></td></tr>
+  <tr><td>Dim purple</td><td><code>"EmptyColor": "800080", "EmptyBrightness": 20</code></td></tr>
+  <tr><td>Dim pink</td><td><code>"EmptyColor": "FF1493", "EmptyBrightness": 15</code></td></tr>
+  <tr><td>Thermometer with dim green</td><td><code>"EmptyBrightness": 25</code></td></tr>
+</table>
+<p class="small">LEDs look brighter than their percentage at low levels, so start low. A color picker website gives you the six-digit hex code for any color.</p>
+
+<h3>Other settings</h3>
+<table>
+  <tr><th style="width:34%">Setting</th><th>What it does</th></tr>
+  <tr><td><code>"FillFrom": "LastLed"</code></td><td>Flips a gauge that fills from the top.</td></tr>
+  <tr><td><code>"SmoothFill": false</code></td><td>Turns off the fade-in (top of the file); LEDs switch on one at a time instead.</td></tr>
+  <tr><td><code>"Devices": [ {...}, {...} ]</code></td><td>Shows one gauge on several sticks, for example the CPU on two sticks when you have four.</td></tr>
+</table>
+<p class="small">The README on GitHub has every setting. For more than two sticks, see the next section.</p>
+</section>
+
+<!-- ============================== MORE STICKS ============================== -->
+<section class="part">
+<h2>More than two sticks</h2>
+<p>HeatBar makes one Fan Control card for every gauge listed in <code>HeatBar.json</code>. The default file lists two (CPU and GPU), which is why you see two gauge cards. With more RGB sticks, list more gauges.</p>
+
+<h3>One gauge per stick</h3>
+<p>Open <code>HeatBar.json</code> in Notepad and replace the whole <code>"Gauges": [ ... ]</code> part with this (four sticks, four gauges):</p>
+<pre><code>"Gauges": [
+  { "ControlName": "HeatBar - CPU",  "Device": { "Type": "DRAM", "Index": 0 } },
+  { "ControlName": "HeatBar - GPU",  "Device": { "Type": "DRAM", "Index": 1 } },
+  { "ControlName": "HeatBar - Case", "Device": { "Type": "DRAM", "Index": 2 } },
+  { "ControlName": "HeatBar - Fan",  "Device": { "Type": "DRAM", "Index": 3 } }
+]</code></pre>
+<ul>
+  <li><code>ControlName</code> is the name of the card in Fan Control. Call it anything, but each gauge needs its own name.</li>
+  <li><code>"Index"</code> picks the stick: <code>0</code> is the first RAM stick in OpenRGB's Devices list, <code>1</code> the second, and so on.</li>
+  <li>Every gauge line ends with a <b>comma</b> except the last one.</li>
+  <li>Any setting from <i>Customize the look</i> can go inside a gauge's <code>{ ... }</code>, for example <code>"FillFrom": "LastLed"</code>.</li>
+</ul>
+<p>Copy the file into the Plugins folder again and restart Fan Control. The new cards appear next to the others: give each one a curve and switch it on, just like in Part 4. Run <code>.\HeatBarProbe identify 20</code> to see which stick is which: gauges 1 to 4 light up <b>blue</b>, <b>magenta</b>, <b>cyan</b> and <b>yellow</b>.</p>
+<div class="note"><b>Only one RGB stick?</b> Delete the second gauge's line, and the comma before it. Then only the CPU card appears.</div>
+
+<h3>One gauge on two sticks</h3>
+<p>To show the same value on several sticks (for example the CPU on sticks 1 and 2, the GPU on sticks 3 and 4), use <code>"Devices"</code> with a list instead of <code>"Device"</code>:</p>
+<pre><code>"Gauges": [
+  { "ControlName": "HeatBar - CPU",
+    "Devices": [ { "Type": "DRAM", "Index": 0 }, { "Type": "DRAM", "Index": 1 } ] },
+  { "ControlName": "HeatBar - GPU",
+    "Devices": [ { "Type": "DRAM", "Index": 2 }, { "Type": "DRAM", "Index": 3 } ] }
+]</code></pre>
+
+<h3>What a gauge can show</h3>
+<p>A gauge shows whatever percentage its curve gives, so it isn't limited to CPU and GPU:</p>
+<table>
+  <tr><th style="width:30%">To show</th><th>Select on the gauge's card</th></tr>
+  <tr><td>Any temperature</td><td>A new <b>Linear</b> curve on that sensor (case, liquid, SSD, motherboard...), set up like the CPU and GPU curves.</td></tr>
+  <tr><td>A fan's speed</td><td>The <b>same curve</b> that runs that fan. The gauge then mirrors the fan: half full when the fan runs at 50%. It follows the speed Fan Control asks for, not the measured RPM.</td></tr>
+  <tr><td>The hottest of several sensors</td><td>A <b>Mix</b> curve with <b>Max</b>, holding one curve per sensor (like the trigger in 4.4).</td></tr>
+</table>
+</section>
+<!-- ============================== TROUBLESHOOTING ============================== -->
+<section class="part">
+<h2>Troubleshooting</h2>
+<table>
+  <tr><th style="width:34%">Problem</th><th>Try this</th></tr>
+  <tr><td>No HeatBar cards in Fan Control</td><td>Check both files are in the <code>Plugins</code> folder and the DLL is unblocked (right-click → Properties → Unblock). Make sure your Fan Control is V289 or newer. Restart Fan Control.</td></tr>
+  <tr><td>Cards are there but the RAM never changes</td><td>Is OpenRGB running (see 1.4)? Are the cards switched on, with curves selected? Does the Enable card reach 100% when hot? Check <code>log.txt</code> for <code>[HeatBar]</code> lines.</td></tr>
+  <tr><td>Log says "Can't reach OpenRGB"</td><td>Open OpenRGB and check the <b>SDK Client</b> tab lists <code>127.0.0.1</code> (see 1.4). On older OpenRGB, click <b>Start Server</b> on the SDK Server tab. HeatBar connects by itself within about 15 seconds.</td></tr>
+  <tr><td>Log says "Config error" or "invalid value"</td><td>Open <code>HeatBar.json</code> and look at the line number in the message: usually a missing quote or comma, or a misspelled value.</td></tr>
+  <tr><td>Log says "no OpenRGB device matches"</td><td>HeatBar can't find the stick. Run <code>.\HeatBarProbe list</code> to see your devices and how each gauge maps.</td></tr>
+  <tr><td>Gauge fills from the top</td><td>Set <code>"FillFrom": "LastLed"</code> on that gauge.</td></tr>
+  <tr><td>CPU and GPU on the wrong sticks</td><td>Swap the two gauges' <code>"Index"</code> values.</td></tr>
+  <tr><td>Gauges never turn off</td><td>Is the trigger's idle temperature lower than your GPU's idle temperature? Check the Enable card drops to 0%.</td></tr>
+  <tr><td>Gauge stays green (or empty)</td><td>Check the gauge card has a curve selected and is switched on, and the curve's minimum temperature is below what that part reaches.</td></tr>
+  <tr><td>Normal lighting doesn't come back right</td><td>Check <code>"ProfileName"</code> matches your OpenRGB profile's name exactly.</td></tr>
+  <tr><td>Lighting flickers or fights</td><td>Close any other RGB software that controls the RAM.</td></tr>
+</table>
+</section>
+
+<!-- ============================== QUICK REFERENCE ============================== -->
+<section class="part">
+<h2>Quick reference</h2>
+<h3>Files</h3>
+<table>
+  <tr><td><code>C:\Program Files (x86)\FanControl\Plugins\FanControl.HeatBar.dll</code></td><td>the plugin</td></tr>
+  <tr><td><code>C:\Program Files (x86)\FanControl\Plugins\HeatBar.json</code></td><td>the settings</td></tr>
+  <tr><td><code>C:\Program Files (x86)\FanControl\log.txt</code></td><td>Fan Control's log, with <code>[HeatBar]</code> lines</td></tr>
+</table>
+
+<h3>HeatBarProbe commands</h3>
+<p class="small">Run in a terminal opened in the folder with <code>HeatBarProbe.exe</code>. Turn off the HeatBar - Enable card first.</p>
+<table>
+  <tr><td><code>.\HeatBarProbe list</code></td><td>Lists your RGB devices (location, LED count), your OpenRGB profiles, and where each gauge goes. Changes nothing.</td></tr>
+  <tr><td><code>.\HeatBarProbe identify 20</code></td><td>Lights each gauge's stick in its own color for 20 s, with the bottom LED white.</td></tr>
+  <tr><td><code>.\HeatBarProbe simulate 30 70</code></td><td>Shows the real gauges at 30% and 70% for a few seconds.</td></tr>
+  <tr><td><code>.\HeatBarProbe sweep 10</code></td><td>Runs the gauges up to full and back down over 10 s.</td></tr>
+</table>
+
+<h3>A complete <code>HeatBar.json</code> for two sticks</h3>
+<pre><code>{
+  "EnableControlName": "HeatBar - Enable",
+  "Idle": { "ProfileName": "Normal", "Color": "FF5A00" },
+  "Gauges": [
+    {
+      "ControlName": "HeatBar - CPU",
+      "Device": { "Type": "DRAM", "Index": 0 },
+      "FillFrom": "FirstLed",
+      "Style": "Redline",
+      "Blend": "Smooth"
+    },
+    {
+      "ControlName": "HeatBar - GPU",
+      "Device": { "Type": "DRAM", "Index": 1 },
+      "FillFrom": "FirstLed",
+      "Style": "Redline",
+      "Blend": "Smooth"
+    }
+  ]
+}</code></pre>
+<p class="small">HeatBar is free and open source (MIT license). It's not affiliated with Fan Control or OpenRGB.</p>
+</section>
+
+</body>
+</html>

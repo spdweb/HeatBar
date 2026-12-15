@@ -1,0 +1,34 @@
+{
+  "OpenRgb": {
+    "Host": "127.0.0.1",
+    "Port": 6742,
+    "ClientName": "Fan Control HeatBar",
+    "RetrySeconds": 15
+  },
+  "EnableControlName": "HeatBar - Enable",
+  "EnableThresholdPercent": 50,
+  "MaxUpdatesPerSecond": 4,
+  "KeepAliveSeconds": 30,
+  "ConfirmDelaySeconds": 1,
+  "SmoothFill": true,
+  "Idle": {
+    "ProfileName": "Normal",
+    "Color": "FF5A00"
+  },
+  "Gauges": [
+    {
+      "ControlName": "HeatBar - CPU",
+      "Device": { "Type": "DRAM", "Index": 0 },
+      "FillFrom": "FirstLed",
+      "Style": "Redline",
+      "Blend": "Smooth"
+    },
+    {
+      "ControlName": "HeatBar - GPU",
+      "Device": { "Type": "DRAM", "Index": 1 },
+      "FillFrom": "FirstLed",
+      "Style": "Redline",
+      "Blend": "Smooth"
+    }
+  ]
+}

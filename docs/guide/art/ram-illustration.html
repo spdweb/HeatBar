@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>HeatBar RAM illustration</title>
+<!--
+  Draws two RAM sticks with the exact colors HeatBar sends (Redline, Smooth blend).
+  Query string: ?left=70&right=100   gauge percent per stick (left = GPU, right = CPU)
+                ?idle=FF5A00         both sticks one solid color (normal lighting)
+  Rendered to PNG by render-art.ps1.
+-->
+<style>
+  html, body { margin: 0; width: 1200px; height: 800px; overflow: hidden; }
+  body {
+    background: radial-gradient(ellipse at 50% 40%, #1d2228 0%, #0b0d10 70%);
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+  #board {
+    position: absolute; left: 330px; top: 90px; width: 540px; height: 600px;
+    border-radius: 10px;
+    background: linear-gradient(160deg, #15181c, #0e1013);
+    box-shadow: inset 0 0 0 1px #23272d;
+  }
+  /* DIMM slots */
+  .slot {
+    position: absolute; top: 30px; width: 34px; height: 540px; border-radius: 4px;
+    background: #050607; box-shadow: inset 0 0 0 1px #1c1f23;
+  }
+  .stick { position: absolute; top: 40px; width: 120px; height: 520px; }
+  .body {
+    position: absolute; left: 0; top: 0; width: 84px; height: 520px; border-radius: 6px 0 0 6px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, transparent 2px 5px),
+      linear-gradient(90deg, #1b1d21, #2b2e33 45%, #17191c);
+    box-shadow: inset 0 0 0 1px #34383e;
+  }
+  .body::after {             /* logo plate */
+    content: ""; position: absolute; left: 22px; top: 200px; width: 40px; height: 120px;
+    border-radius: 4px; background: linear-gradient(#2e3237, #222529);
+    box-shadow: inset 0 0 0 1px #3c4148;
+  }
+  .glow, .bar { position: absolute; left: 84px; top: 0; width: 36px; height: 520px; }
+  .glow { filter: blur(28px); opacity: .85; transform: scaleX(2.6); transform-origin: 30% 50%; }
+  .bar  { border-radius: 0 6px 6px 0; overflow: hidden; }
+  .bar .leds { position: absolute; inset: 0; filter: blur(5px); transform: scale(1.06); }
+  .bar::after {              /* frosted diffuser highlight */
+    content: ""; position: absolute; inset: 0; border-radius: 0 6px 6px 0;
+    background: linear-gradient(90deg, rgba(255,255,255,.18), rgba(255,255,255,0) 40%, rgba(0,0,0,.25));
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+  }
+  .led { position: absolute; left: 0; right: 0; }
+  .label {
+    position: absolute; top: 708px; width: 160px; text-align: center;
+    color: #9aa3ad; font-size: 26px; font-weight: 600; letter-spacing: 3px;
+  }
+</style>
+</head>
+<body>
+<div id="board"></div>
+<script>
+// --- HeatBar's renderer (GaugeRenderer.cs), Redline + Smooth + SmoothFill ---
+const LEDS = 10, RED_FROM = 0.9, FADE_STEPS = 16, EMPTY = [0x26, 0x26, 0x26];
+function fromHue(h) {            // 0 = red, 120 = green, full saturation
+  const x = h <= 60 ? h / 60 : (120 - h) / 60;
+  return h <= 60 ? [255, Math.round(255 * x), 0] : [Math.round(255 * x), 255, 0];
+}
+function redline(i) {
+  const pos = i / (LEDS - 1);
+  let hue;
+  if (pos <= 0.5) hue = 120 - 60 * (pos / 0.5);
+  else if (pos < RED_FROM) hue = 60 - 60 * ((pos - 0.5) / (RED_FROM - 0.5));
+  else hue = 0;
+  return fromHue(hue);
+}
+function lerp(a, b, t) { return a.map((v, k) => Math.round(v + (b[k] - v) * t)); }
+function gauge(percent) {        // index 0 = bottom
+  const level = Math.max(0, Math.min(100, percent)) / 100 * LEDS;
+  const lit = Math.floor(level);
+  const out = [];
+  for (let i = 0; i < LEDS; i++) {
+    if (i < lit) out.push(redline(i));
+    else if (i === lit && level > lit) {
+      let t = Math.round((level - lit) * FADE_STEPS) / FADE_STEPS;
+      out.push(lerp(EMPTY, redline(i), t * t));
+    } else out.push(EMPTY);
+  }
+  return out;
+}
+function hex(s) { return [0, 2, 4].map(k => parseInt(s.substr(k, 2), 16)); }
+
+// --- Scene ---
+const q = new URLSearchParams(location.search);
+const idle = q.get('idle');
+const sticks = idle
+  ? [Array(LEDS).fill(hex(idle)), Array(LEDS).fill(hex(idle))]
+  : [gauge(+(q.get('left') ?? 70)), gauge(+(q.get('right') ?? 100))];
+const labels = idle ? ['', ''] : ['GPU', 'CPU'];
+
+const board = document.getElementById('board');
+const css = c => `rgb(${c.join(',')})`;
+// LEDs look brighter than their raw value suggests; dim ones stay dim.
+const show = c => css(c.map(v => Math.round(255 * Math.pow(v / 255, 0.85))));
+
+[150, 330].forEach((x, s) => {
+  const slot = document.createElement('div');
+  slot.className = 'slot'; slot.style.left = (x + 4) + 'px';
+  board.appendChild(slot);
+
+  const stick = document.createElement('div');
+  stick.className = 'stick'; stick.style.left = (x - 40) + 'px';
+  const glow = document.createElement('div'); glow.className = 'glow';
+  const bar = document.createElement('div'); bar.className = 'bar';
+  const leds = document.createElement('div'); leds.className = 'leds';
+  bar.appendChild(leds);
+  const h = 520 / LEDS;
+  sticks[s].forEach((c, i) => {
+    const top = 520 - (i + 1) * h;    // LED 0 at the bottom
+    for (const parent of [leds, glow]) {
+      const d = document.createElement('div');
+      d.className = 'led';
+      d.style.top = top + 'px'; d.style.height = h + 'px';
+      d.style.background = show(c);
+      parent.appendChild(d);
+    }
+  });
+  stick.append(glow, document.createElement('div'), bar);
+  stick.children[1].className = 'body';
+  board.appendChild(stick);
+
+  const label = document.createElement('div');
+  label.className = 'label'; label.textContent = labels[s];
+  label.style.left = (330 + x - 40 + 60 - 80) + 'px';   // centered under the stick
+  document.body.appendChild(label);
+});
+</script>
+</body>
+</html>
