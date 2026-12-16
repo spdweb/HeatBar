@@ -6,7 +6,7 @@ All notable changes to HeatBar. Versions follow [semantic versioning](https://se
 
 ### Fixed
 
-- **Gauges stuck on the RAM after Fan Control crashes.** If Fan Control closed unexpectedly while the gauges were showing, they stayed on the RAM after it was started again. HeatBar now restores your normal lighting when it starts with the gauges off: as soon as Fan Control reports the Enable control is off, or after 10 seconds at most.
+- **Lighting stuck in gauge mode after Fan Control crashes.** If Fan Control closed unexpectedly while the gauges were showing, the lighting stayed stuck in gauge mode, frozen at the last reading, even after Fan Control was started again. HeatBar now restores your normal lighting when it starts with the gauges off: as soon as Fan Control reports the Enable control is off, or after 10 seconds at most.
 
 ### Added
 
