@@ -251,6 +251,10 @@ The plugin writes to Fan Control's log (`log.txt` in the Fan Control folder), wi
    - `release\HeatBar-<version>.zip`: the files for a GitHub release, with the default config
 4. To run the helper from source: `dotnet run --project tools\HeatBarProbe -- list`
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+
 ## License
 
 [MIT](LICENSE)

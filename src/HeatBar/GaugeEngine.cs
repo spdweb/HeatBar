@@ -49,6 +49,14 @@ public sealed class GaugeEngine
     private bool _painted;          // gauges are (or may be) on the RAM, so idle must be restored
     private long _nextSendAllowed;
 
+    // If Fan Control crashed while the gauges showed, they are still on the RAM when it starts again.
+    // So on start, restore the idle lighting once, as soon as the Enable control is known to be off
+    // (or Fan Control hasn't set it at all after StartupCleanupGraceMs).
+    private bool _startupCleanupPending = true;
+    private bool _enableReported;
+    private long _startedAt;
+    internal const int StartupCleanupGraceMs = 10_000;
+
     /// <summary>Number of LED updates sent to OpenRGB (for testing).</summary>
     public int UpdatesSent { get; private set; }
 
@@ -61,7 +69,13 @@ public sealed class GaugeEngine
 
     public void SetEnable(float? value)
     {
-        lock (_valueLock) { if (_enableValue == value) return; _enableValue = value; }
+        lock (_valueLock)
+        {
+            var first = !_enableReported;
+            _enableReported = true;
+            if (_enableValue == value && !first) return;
+            _enableValue = value;
+        }
         _wake.Set();
     }
 
@@ -75,6 +89,7 @@ public sealed class GaugeEngine
     {
         if (_thread != null) return;
         _stopping = false;
+        _startedAt = Environment.TickCount64;
         _thread = new Thread(Run) { IsBackground = true, Name = "HeatBar OpenRGB" };
         _thread.Start();
     }
@@ -145,7 +160,8 @@ public sealed class GaugeEngine
 
         float? enable;
         float?[] values;
-        lock (_valueLock) { enable = _enableValue; values = (float?[])_gaugeValues.Clone(); }
+        bool enableReported;
+        lock (_valueLock) { enable = _enableValue; values = (float?[])_gaugeValues.Clone(); enableReported = _enableReported; }
 
         var active = enable.HasValue && enable.Value >= _config.EnableThresholdPercent;
         var now = Environment.TickCount64;
@@ -156,10 +172,22 @@ public sealed class GaugeEngine
             {
                 RestoreIdle();
                 _painted = false;
+                _startupCleanupPending = false;
                 _log("Gauges off, idle lighting restored");
+            }
+            else if (_startupCleanupPending)
+            {
+                var graceLeft = StartupCleanupGraceMs - (now - _startedAt);
+                if (!enableReported && graceLeft > 0)
+                    return (int)Math.Min(graceLeft, 1000);   // wait for Fan Control's first Enable value
+                _startupCleanupPending = false;
+                RestoreIdle();
+                _log("Started with the gauges off: idle lighting restored (clears any gauges left over from a crash)");
             }
             return SendDueConfirms(now) ?? 1000;
         }
+
+        _startupCleanupPending = false;   // the gauges are about to be painted over the whole range anyway
 
         if (!_painted)
         {

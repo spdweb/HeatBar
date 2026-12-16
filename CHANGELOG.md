@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to HeatBar. Versions follow [semantic versioning](https://semver.org).
+
+## [0.9.1] - 2026-12-15
+
+### Fixed
+
+- **Gauges stuck on the RAM after Fan Control crashes.** If Fan Control closed unexpectedly while the gauges were showing, they stayed on the RAM after it was started again. HeatBar now restores your normal lighting when it starts with the gauges off: as soon as Fan Control reports the Enable control is off, or after 10 seconds at most.
+
+### Added
+
+- **Shutdown log line.** HeatBar writes `[HeatBar] Fan Control is closing` to Fan Control's log on every normal shutdown. If that line is missing before a restart, Fan Control didn't close normally.
+
+## [0.9.0] - 2026-12-15
+
+First public release.
+
+- Fan Control plugin that turns addressable RGB (made for RAM light bars) into temperature gauges through the OpenRGB SDK.
+- Gauge styles: **Redline** (green, yellow, red, with a smooth or three-band blend) and **Thermometer**.
+- Any number of gauges, on any OpenRGB device, zone or LED range; one gauge can span several devices.
+- Configurable background color and brightness, fill direction and smooth fade-in.
+- Idle lighting restored from an OpenRGB profile or a fixed color, with a confirmation write in case the hardware drops one.
+- HeatBarProbe helper: list devices, identify sticks, simulate and sweep gauges.
+- Step-by-step setup guide (PDF).
+
+[0.9.1]: https://github.com/spdweb/HeatBar/releases/tag/v0.9.1
+[0.9.0]: https://github.com/spdweb/HeatBar/releases/tag/v0.9.0

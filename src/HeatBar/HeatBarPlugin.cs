@@ -72,6 +72,8 @@ public sealed class HeatBarPlugin : IPlugin2
 
     public void Close()
     {
+        // Logged on every normal shutdown, so the log shows whether Fan Control closed or crashed.
+        Log("Fan Control is closing");
         _engine?.Stop();
         _engine = null;
     }
