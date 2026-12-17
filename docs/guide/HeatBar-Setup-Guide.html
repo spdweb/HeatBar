@@ -283,9 +283,10 @@
 <h3>4.5 Optional: gauges on all the time</h3>
 <p>Rather have the gauges showing all the time, even at idle, and skip the normal lighting? Give the Enable card a curve that never changes:</p>
 <ol class="steps">
-  <li>In <b>Curves</b>, click <b>+</b>, choose <b>Flat</b> and name it <code>HeatBar Always On</code>. Set it to <b>100 %</b>.</li>
+  <li>Click the green <b>+</b> button at the bottom right. In the <b>Curves</b> column (on the right), choose <b>Flat</b> and name it <code>HeatBar Always On</code>. Set it to <b>100 %</b>.</li>
   <li>On <b>HeatBar - Enable</b>, select <code>HeatBar Always On</code>.</li>
 </ol>
+<figure class="shot" data-file="45-add-menu.png"><img src="images/45-add-menu.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>The + menu: curves are in the right-hand column</figcaption></figure>
 <p>The CPU and GPU cards still follow their own curves, so the gauges still move with the temperature. Only the switch between normal lighting and gauges goes away. To go back, select your trigger (or <code>HeatBar Mix</code>) on the Enable card again.</p>
 <div class="note"><b>All the gauges switch together.</b> There's one Enable card for every gauge, so you can't have one gauge always on and another on a trigger.</div>
 </section>
