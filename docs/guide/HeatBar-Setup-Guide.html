@@ -279,6 +279,15 @@
   <li>On <b>HeatBar - Enable</b>, select <code>HeatBar Mix</code> instead.</li>
 </ol>
 <figure class="shot" data-file="44-curve-mix.png"><img src="images/44-curve-mix.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>A Mix curve combining two triggers with Max</figcaption></figure>
+
+<h3>4.5 Optional: gauges on all the time</h3>
+<p>Rather have the gauges showing all the time, even at idle, and skip the normal lighting? Give the Enable card a curve that never changes:</p>
+<ol class="steps">
+  <li>In <b>Curves</b>, click <b>+</b>, choose <b>Flat</b> and name it <code>HeatBar Always On</code>. Set it to <b>100 %</b>.</li>
+  <li>On <b>HeatBar - Enable</b>, select <code>HeatBar Always On</code>.</li>
+</ol>
+<p>The CPU and GPU cards still follow their own curves, so the gauges still move with the temperature. Only the switch between normal lighting and gauges goes away. To go back, select your trigger (or <code>HeatBar Mix</code>) on the Enable card again.</p>
+<div class="note"><b>All the gauges switch together.</b> There's one Enable card for every gauge, so you can't have one gauge always on and another on a trigger.</div>
 </section>
 
 <!-- ============================== PART 5 TEST ============================== -->

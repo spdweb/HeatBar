@@ -162,6 +162,12 @@ A Trigger curve watches only one sensor. To show the gauges when *either* the GP
 
 The gauges turn on when any trigger fires, and go back to idle lighting only when all of them have dropped. The same trick (a Mix with Max) works for driving one gauge from the hottest of several sensors.
 
+### Gauges on all the time
+
+To show the gauges all the time, even at idle, instead of switching from the normal lighting: make a **Flat** curve at **100%** (for example `HeatBar Always On`) and select it on `HeatBar - Enable`. The gauge curves still move the gauges with the temperature; only the switch to idle lighting goes away. Select your trigger again to go back.
+
+There's one Enable control for all the gauges, so they always switch together: one gauge can't be always on while another uses a trigger.
+
 **Tip:** on each HeatBar control card, raise *Step up* and *Step down*, keep *Start %* and *Stop %* at 0 and *Adjustments* at 0–100 % with no offset, so the gauges follow the temperature without lag or distortion.
 
 ## Find your devices
