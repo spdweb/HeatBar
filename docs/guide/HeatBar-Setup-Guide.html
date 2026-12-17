@@ -324,6 +324,21 @@
   <tr><td>Thermometer with dim green</td><td><code>"EmptyBrightness": 25</code></td></tr>
 </table>
 <p class="small">LEDs look brighter than their percentage at low levels, so start low. A color picker website gives you the six-digit hex code for any color.</p>
+<p><b>Example:</b> the CPU stick's empty part in dim purple, and the GPU stick's in white at 20% instead of 15%. Each setting goes inside its gauge's <code>{ ... }</code> block, so every gauge can look different:</p>
+<pre><code>"Gauges": [
+  {
+    "ControlName": "HeatBar - CPU",
+    "Device": { "Type": "DRAM", "Index": 0 },
+    "EmptyColor": "800080",
+    "EmptyBrightness": 20
+  },
+  {
+    "ControlName": "HeatBar - GPU",
+    "Device": { "Type": "DRAM", "Index": 1 },
+    "EmptyBrightness": 20
+  }
+]</code></pre>
+<p class="small">Every line inside a block needs a comma after it except the last one. The settings in the other tables on this page go in the same place.</p>
 
 <h3>Other settings</h3>
 <table>

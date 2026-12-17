@@ -38,6 +38,24 @@ If you leave both out, you get the style's default: **dim white at 15%** for Red
 
 LEDs don't look linear: 15% often looks brighter than you'd expect, so start low and adjust.
 
+Example: the CPU stick's empty part in dim purple, and the GPU stick's in white at 20% instead of 15%. Each setting goes inside its gauge's `{ ... }` block, so every gauge can look different:
+
+```jsonc
+"Gauges": [
+  {
+    "ControlName": "HeatBar - CPU",
+    "Device": { "Type": "DRAM", "Index": 0 },
+    "EmptyColor": "800080",
+    "EmptyBrightness": 20
+  },
+  {
+    "ControlName": "HeatBar - GPU",
+    "Device": { "Type": "DRAM", "Index": 1 },
+    "EmptyBrightness": 20
+  }
+]
+```
+
 With `"SmoothFill": true` (the default), the next LED fades in gradually as the temperature approaches it, so the gauge creeps up the bar instead of jumping one LED at a time.
 
 | Idle | Gauges |
