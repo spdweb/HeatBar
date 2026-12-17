@@ -21,17 +21,19 @@ Each gauge picks its own style with `"Style"` in `HeatBar.json`:
 | `Redline` (default config) | Like a race car's shift lights climbing toward the redline. The bar turns **dim white**. As the temperature rises, LEDs light up from the bottom in **green, then yellow, then red** at the top, each LED in the color of its position. `"Blend": "Smooth"` blends the colors gradually along the bar; `"Blend": "Thirds"` uses three solid bands. |
 | `Thermometer` | The bar turns **green**, and **red** fills it from the bottom, like a mercury thermometer. Colors set with `EmptyColor` and `FillColor`. |
 
-### Background color
+### Empty color
 
-The unlit part of the bar, called the background, works the same in both styles. Set its color with `EmptyColor` and dim it with `EmptyBrightness` (0–100%):
+The **empty** part of the gauge is the LEDs above the fill: the part that isn't lit yet. It works the same in both styles. Set its color with `EmptyColor` and how bright it is with `EmptyBrightness` (0–100%).
+
+If you leave both out, you get the style's default: **dim white at 15%** for Redline, **green at full brightness** for Thermometer. If you pick your own `EmptyColor`, it shows at full brightness, so you'll usually want to add an `EmptyBrightness` too.
 
 | You want | Settings |
 |---|---|
 | Dim white (Redline default) | *(nothing)*, same as `"EmptyColor": "FFFFFF", "EmptyBrightness": 15` |
-| No background: dark until the gauge lights up | `"EmptyBrightness": 0` |
+| Dark until the gauge lights up | `"EmptyBrightness": 0` |
 | Dim purple | `"EmptyColor": "800080", "EmptyBrightness": 20` |
 | Dim pink | `"EmptyColor": "FF1493", "EmptyBrightness": 15` |
-| Thermometer with a dim green background | `"EmptyBrightness": 25` |
+| Thermometer with dim green | `"EmptyBrightness": 25` |
 | Thermometer with only the red showing | `"EmptyBrightness": 0` |
 
 LEDs don't look linear: 15% often looks brighter than you'd expect, so start low and adjust.
@@ -176,9 +178,10 @@ This doesn't tell you which end of the light bar is the "bottom"; use `simulate`
       "FillFrom": "FirstLed",      // which end is the bottom: FirstLed or LastLed
       "Style": "Redline",         // Redline or Thermometer (see Gauge styles)
       "Blend": "Smooth",           // Redline only: Smooth or Thirds
-      "EmptyColor": null,          // background (unlit LEDs), both styles; default white (Redline) or green (Thermometer)
-      "EmptyBrightness": null,     // background brightness in %, both styles: 0 = off, 100 = full;
-                                   // default 15 for Redline's white, otherwise 100
+      "EmptyColor": null,          // empty part of the gauge (LEDs not lit yet), both styles;
+                                   // default white (Redline) or green (Thermometer)
+      "EmptyBrightness": null,     // empty part's brightness in %, both styles: 0 = off, 100 = full;
+                                   // default 15 for Redline's white, otherwise 100 (including your own EmptyColor)
       "FillColor": "FF0000"        // Thermometer only: the filling color
     }
   ]

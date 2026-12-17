@@ -307,17 +307,18 @@
 <h3>Gauge style</h3>
 <table>
   <tr><th style="width:30%">Setting</th><th>Looks like</th></tr>
-  <tr><td><code>"Style": "Redline"</code><br><code>"Blend": "Smooth"</code></td><td>Dim background; LEDs light up from the bottom, shifting smoothly from <b>green</b> through <b>yellow</b> to <b>red</b> at the top, like a race car's shift lights. (Default.)</td></tr>
+  <tr><td><code>"Style": "Redline"</code><br><code>"Blend": "Smooth"</code></td><td>Dim white when empty; LEDs light up from the bottom, shifting smoothly from <b>green</b> through <b>yellow</b> to <b>red</b> at the top, like a race car's shift lights. (Default.)</td></tr>
   <tr><td><code>"Style": "Redline"</code><br><code>"Blend": "Thirds"</code></td><td>Same, but in three solid bands: green, yellow, red.</td></tr>
   <tr><td><code>"Style": "Thermometer"</code></td><td>Green bar that fills with red from the bottom, like a mercury thermometer. Colors set with <code>EmptyColor</code> and <code>FillColor</code>.</td></tr>
 </table>
 
-<h3>Background color and brightness</h3>
-<p>The background is the unlit part of the bar. <code>EmptyColor</code> is any color as six hex digits (<code>RRGGBB</code>); <code>EmptyBrightness</code> is 0–100%.</p>
+<h3>Empty color and brightness</h3>
+<p>The <b>empty</b> part of the gauge is the LEDs above the fill: the part that isn't lit yet. <code>EmptyColor</code> is any color as six hex digits (<code>RRGGBB</code>); <code>EmptyBrightness</code> is 0–100%.</p>
+<p>If you leave both out, you get the style's default: <b>dim white at 15%</b> for Redline, <b>green at full brightness</b> for Thermometer. If you pick your own <code>EmptyColor</code>, it shows at full brightness, so you'll usually want to add an <code>EmptyBrightness</code> too.</p>
 <table>
   <tr><th>You want</th><th>Add to the gauge</th></tr>
   <tr><td>Dim white (Redline default)</td><td><i>nothing</i></td></tr>
-  <tr><td>No background, dark until it lights up</td><td><code>"EmptyBrightness": 0</code></td></tr>
+  <tr><td>Dark until the gauge lights up</td><td><code>"EmptyBrightness": 0</code></td></tr>
   <tr><td>Dim purple</td><td><code>"EmptyColor": "800080", "EmptyBrightness": 20</code></td></tr>
   <tr><td>Dim pink</td><td><code>"EmptyColor": "FF1493", "EmptyBrightness": 15</code></td></tr>
   <tr><td>Thermometer with dim green</td><td><code>"EmptyBrightness": 25</code></td></tr>
