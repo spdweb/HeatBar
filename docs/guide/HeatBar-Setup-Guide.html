@@ -311,6 +311,22 @@
   <tr><td><code>"Style": "Redline"</code><br><code>"Blend": "Thirds"</code></td><td>Same, but in three solid bands: green, yellow, red.</td></tr>
   <tr><td><code>"Style": "Thermometer"</code></td><td>Green bar that fills with red from the bottom, like a mercury thermometer. Colors set with <code>EmptyColor</code> and <code>FillColor</code>.</td></tr>
 </table>
+<p><b>Example:</b> the CPU stick as a Redline in three solid bands, and the GPU stick as a Thermometer that fills with orange instead of red:</p>
+<pre><code>"Gauges": [
+  {
+    "ControlName": "HeatBar - CPU",
+    "Device": { "Type": "DRAM", "Index": 0 },
+    "Style": "Redline",
+    "Blend": "Thirds"
+  },
+  {
+    "ControlName": "HeatBar - GPU",
+    "Device": { "Type": "DRAM", "Index": 1 },
+    "Style": "Thermometer",
+    "FillColor": "FF8000"
+  }
+]</code></pre>
+<p class="small">Leave out <code>"FillColor"</code> to keep the Thermometer's red.</p>
 
 <h3>Empty color and brightness</h3>
 <p>The <b>empty</b> part of the gauge is the LEDs above the fill: the part that isn't lit yet. <code>EmptyColor</code> is any color as six hex digits (<code>RRGGBB</code>); <code>EmptyBrightness</code> is 0–100%.</p>

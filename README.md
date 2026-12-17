@@ -21,6 +21,25 @@ Each gauge picks its own style with `"Style"` in `HeatBar.json`:
 | `Redline` (default config) | Like a race car's shift lights climbing toward the redline. The bar turns **dim white**. As the temperature rises, LEDs light up from the bottom in **green, then yellow, then red** at the top, each LED in the color of its position. `"Blend": "Smooth"` blends the colors gradually along the bar; `"Blend": "Thirds"` uses three solid bands. |
 | `Thermometer` | The bar turns **green**, and **red** fills it from the bottom, like a mercury thermometer. Colors set with `EmptyColor` and `FillColor`. |
 
+Example: the CPU stick as a Redline in three solid bands, and the GPU stick as a Thermometer that fills with orange instead of red (leave out `FillColor` to keep the red):
+
+```jsonc
+"Gauges": [
+  {
+    "ControlName": "HeatBar - CPU",
+    "Device": { "Type": "DRAM", "Index": 0 },
+    "Style": "Redline",
+    "Blend": "Thirds"
+  },
+  {
+    "ControlName": "HeatBar - GPU",
+    "Device": { "Type": "DRAM", "Index": 1 },
+    "Style": "Thermometer",
+    "FillColor": "FF8000"
+  }
+]
+```
+
 ### Empty color
 
 The **empty** part of the gauge is the LEDs above the fill: the part that isn't lit yet. It works the same in both styles. Set its color with `EmptyColor` and how bright it is with `EmptyBrightness` (0–100%).
