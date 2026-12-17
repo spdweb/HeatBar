@@ -77,6 +77,24 @@ Example: the CPU stick's empty part in dim purple, and the GPU stick's in white 
 
 With `"SmoothFill": true` (the default), the next LED fades in gradually as the temperature approaches it, so the gauge creeps up the bar instead of jumping one LED at a time.
 
+Unlike the style and color settings, `SmoothFill` applies to every gauge, so it goes above the `"Gauges"` list, not inside a gauge's block. For example, to turn the fade-in off and flip a GPU stick that fills from the top:
+
+```jsonc
+"SmoothFill": false,
+// ...the other settings already in your file...
+"Gauges": [
+  {
+    "ControlName": "HeatBar - CPU",
+    "Device": { "Type": "DRAM", "Index": 0 }
+  },
+  {
+    "ControlName": "HeatBar - GPU",
+    "Device": { "Type": "DRAM", "Index": 1 },
+    "FillFrom": "LastLed"
+  }
+]
+```
+
 | Idle | Gauges |
 |---|---|
 | ![RAM sticks on their normal orange lighting](docs/guide/images/01-ram-idle.png) | ![Redline gauges: GPU stick at 70%, CPU stick at 100%](docs/guide/images/00-ram-gauges.png) |

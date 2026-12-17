@@ -302,7 +302,7 @@
 <!-- ============================== CUSTOMIZE ============================== -->
 <section class="part">
 <h2>Customize the look</h2>
-<p>All of these go in <code>HeatBar.json</code>, inside each gauge's <code>{ ... }</code> block. After a change, copy the file into the Plugins folder again and restart Fan Control.</p>
+<p>All of these go in <code>HeatBar.json</code>, inside each gauge's <code>{ ... }</code> block (except <code>SmoothFill</code>, which goes near the top of the file). After a change, copy the file into the Plugins folder again and restart Fan Control.</p>
 
 <h3>Gauge style</h3>
 <table>
@@ -354,7 +354,7 @@
     "EmptyBrightness": 20
   }
 ]</code></pre>
-<p class="small">Every line inside a block needs a comma after it except the last one. The settings in the other tables on this page go in the same place.</p>
+<p class="small">Every line inside a block needs a comma after it except the last one. The settings in the other tables on this page go in the same place, except <code>SmoothFill</code> (see Other settings).</p>
 
 <h3>Other settings</h3>
 <table>
@@ -363,7 +363,21 @@
   <tr><td><code>"SmoothFill": false</code></td><td>Turns off the fade-in (top of the file); LEDs switch on one at a time instead.</td></tr>
   <tr><td><code>"Devices": [ {...}, {...} ]</code></td><td>Shows one gauge on several sticks, for example the CPU on two sticks when you have four.</td></tr>
 </table>
-<p class="small">The README on GitHub has every setting. For more than two sticks, see the next section.</p>
+<p><b>Example:</b> the fade-in turned off, and the GPU stick flipped because it fills from the top. <code>SmoothFill</code> applies to every gauge, so it goes above the <code>"Gauges"</code> list, not inside a gauge's block. <code>FillFrom</code> goes inside the gauge it flips:</p>
+<pre><code>"SmoothFill": false,
+...
+"Gauges": [
+  {
+    "ControlName": "HeatBar - CPU",
+    "Device": { "Type": "DRAM", "Index": 0 }
+  },
+  {
+    "ControlName": "HeatBar - GPU",
+    "Device": { "Type": "DRAM", "Index": 1 },
+    "FillFrom": "LastLed"
+  }
+]</code></pre>
+<p class="small">The <code>...</code> stands for the other settings already in your file; leave them as they are. For <code>Devices</code>, see the four-stick example in the next section. The README on GitHub has every setting.</p>
 </section>
 
 <!-- ============================== MORE STICKS ============================== -->
