@@ -25,6 +25,7 @@ Tips: use **Win + Shift + S** to snip a window or region. PNG for screens, JPG f
 | `43-control-card-settings.png` | 4.3 | A control card's settings showing Step up / Step down, Offset, Minimum |
 | `44-curve-mix.png` | 4.4 | A Mix curve with two triggers and function **Max** |
 | `45-add-menu.png` | 4.5 | The **+** menu open, showing Custom Sensors and Curves (Flat among them) |
+| `46-curve-flat.png` | 4.5 | A Flat curve with Fan speed at 100 % |
 
 ## While you take them, check the wording
 
