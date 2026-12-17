@@ -227,6 +227,7 @@
   <tr><td>White LED at the <b>top</b></td><td>Change <code>"FillFrom": "FirstLed"</code> to <code>"FillFrom": "LastLed"</code> on that gauge.</td></tr>
   <tr><td>CPU and GPU on the wrong sticks</td><td>Swap the <code>"Index": 0</code> and <code>"Index": 1</code> of the two gauges.</td></tr>
 </table>
+<div class="note"><b>What "Index" means:</b> the order OpenRGB lists your RAM sticks in, counting from 0. <code>"Index": 0</code> is the first stick it lists, <code>"Index": 1</code> the second. That order can change if you add or remove a stick. To lock a gauge to one exact stick, use its <b>Location</b> (its SMBus address) instead: run <code>.\HeatBarProbe list</code>, copy the stick's Location, and write <code>"Device": { "Location": "I2C: PawnIO SMBus PIIX4 0, address 0x58" }</code> with your own text in the quotes.</div>
 <p class="small">After editing <code>HeatBar.json</code>, copy it into the Plugins folder again and restart Fan Control.</p>
 </section>
 
