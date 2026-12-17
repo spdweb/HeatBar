@@ -345,7 +345,7 @@
   { "ControlName": "HeatBar - CPU",  "Device": { "Type": "DRAM", "Index": 0 } },
   { "ControlName": "HeatBar - GPU",  "Device": { "Type": "DRAM", "Index": 1 } },
   { "ControlName": "HeatBar - Case", "Device": { "Type": "DRAM", "Index": 2 } },
-  { "ControlName": "HeatBar - Fan",  "Device": { "Type": "DRAM", "Index": 3 } }
+  { "ControlName": "HeatBar - Liquid", "Device": { "Type": "DRAM", "Index": 3 } }
 ]</code></pre>
 <ul>
   <li><code>ControlName</code> is the name of the card in Fan Control. Call it anything, but each gauge needs its own name.</li>
@@ -355,6 +355,21 @@
 </ul>
 <p>Copy the file into the Plugins folder again and restart Fan Control. The new cards appear next to the others: give each one a curve and switch it on, just like in Part 4. Run <code>.\HeatBarProbe identify 20</code> to see which stick is which: gauges 1 to 4 light up <b>blue</b>, <b>magenta</b>, <b>cyan</b> and <b>yellow</b>.</p>
 <div class="note"><b>Only one RGB stick?</b> Delete the second gauge's line, and the comma before it. Then only the CPU card appears.</div>
+<div class="warn"><b>Add new gauges at the end of the list.</b> Fan Control remembers which curve goes on which gauge card by the gauge's place in the list (first, second, third...), not by its name. Renaming a gauge is safe. Moving a gauge up or down, or deleting one that isn't last, shifts every gauge after it onto the wrong curve. If you do, check each HeatBar card in Fan Control and pick the right curve again.</div>
+
+<h3>A gauge on a fan or LED strip</h3>
+<p>A gauge can go on anything OpenRGB can light LED by LED, not just RAM. For example, to keep the CPU and GPU on your sticks and add a third gauge on an RGB fan, add one line at the end of the list:</p>
+<pre><code>"Gauges": [
+  { "ControlName": "HeatBar - CPU", "Device": { "Type": "DRAM", "Index": 0 } },
+  { "ControlName": "HeatBar - GPU", "Device": { "Type": "DRAM", "Index": 1 } },
+  { "ControlName": "HeatBar - Fan", "Device": { "Type": "Cooler", "Index": 0 }, "Zone": "Fan 1" }
+]</code></pre>
+<ul>
+  <li>Run <code>.\HeatBarProbe list</code> to see what OpenRGB calls your devices: each one's <b>type</b> (<code>Cooler</code>, <code>LEDStrip</code>, <code>Motherboard</code>...) and its <b>zones</b>. Use those names in the gauge line. The ones above are only an example.</li>
+  <li><code>"Zone"</code> picks one part of a device, such as one fan on a fan controller. Leave it out to use the whole device.</li>
+  <li>On a fan, the gauge fills around the ring starting from the ring's first LED. If it fills the wrong way round, add <code>"FillFrom": "LastLed"</code>.</li>
+  <li>Fan controllers usually let other programs light the fans too. Close any other RGB software that controls them, or it will fight HeatBar for the LEDs.</li>
+</ul>
 
 <h3>One gauge on two sticks</h3>
 <p>To show the same value on several sticks (for example the CPU on sticks 1 and 2, the GPU on sticks 3 and 4), use <code>"Devices"</code> with a list instead of <code>"Device"</code>:</p>

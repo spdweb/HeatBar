@@ -233,6 +233,28 @@ With four sticks you can show four temperatures, or mirror two. The `Location` v
 
 `"Type": "DRAM", "Index": n` means "the n-th RAM stick in OpenRGB's order" (counting from 0). It's simpler than a Location, but it can shift if a stick is added or removed. Each gauge still accepts its own `FillFrom`, colors, zone and LED range.
 
+### Example: a gauge on a fan
+
+Gauges aren't limited to RAM. This keeps the CPU and GPU on the sticks and adds a third gauge on one fan of a fan controller:
+
+```jsonc
+"Gauges": [
+  { "ControlName": "HeatBar - CPU", "Device": { "Type": "DRAM", "Index": 0 } },
+  { "ControlName": "HeatBar - GPU", "Device": { "Type": "DRAM", "Index": 1 } },
+  { "ControlName": "HeatBar - Fan", "Device": { "Type": "Cooler", "Index": 0 }, "Zone": "Fan 1" }
+]
+```
+
+The type and zone names are examples: `HeatBarProbe list` shows what OpenRGB calls your devices and their zones. The gauge fills around the ring from the zone's first LED; use `"FillFrom": "LastLed"` to reverse it. To show the fan's speed, give the gauge the same curve that runs the fan (the gauge follows the speed Fan Control asks for, not the measured RPM).
+
+### Adding, renaming and removing gauges
+
+Fan Control links each control to its curve by the control's ID, and a gauge's ID is its position in the list: `HeatBar/Gauge/0`, `HeatBar/Gauge/1`, and so on. The `ControlName` is only the label.
+
+- **Renaming** a gauge (changing `ControlName`) is safe: it keeps its curve.
+- **Add new gauges at the end** of the list.
+- **Moving** a gauge, or **removing** one that isn't last, shifts every gauge after it to a new ID, so they pick up the wrong curves. If you do, pick the right curve again on each HeatBar card in Fan Control.
+
 ## Logs
 
 The plugin writes to Fan Control's log (`log.txt` in the Fan Control folder), with lines prefixed `[HeatBar]`. At startup it logs which OpenRGB device each gauge is mapped to.
