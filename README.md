@@ -343,4 +343,4 @@ See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 ## License
 
-[MIT](LICENSE)
+HeatBar is released under the [MIT License](LICENSE).
