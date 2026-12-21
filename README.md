@@ -170,6 +170,8 @@ There's one Enable control for all the gauges, so they always switch together: o
 
 **Tip:** on each HeatBar control card, raise *Step up* and *Step down*, keep *Start %* and *Stop %* at 0 and *Adjustments* at 0–100 % with no offset, so the gauges follow the temperature without lag or distortion.
 
+**Save your setup:** if Fan Control asks to save your configuration when you close it, choose yes, or your curves and card settings are lost.
+
 ## Find your devices
 
 Identical RAM sticks all have the same name in OpenRGB, so HeatBar tells them apart by their **Location**, the SMBus address each stick answers on (for example `I2C: PawnIO SMBus PIIX4 0, address 0x58`). There are two ways to find it.
