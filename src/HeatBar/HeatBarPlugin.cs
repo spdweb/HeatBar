@@ -38,7 +38,7 @@ public sealed class HeatBarPlugin : IPlugin2
         catch (Exception ex)
         {
             _config = null;
-            Log($"Config error in {_configPath}: {ex.Message}. The plugin will do nothing until it's fixed (then restart Fan Control).");
+            Log($"Config error in {_configPath}: {ex.Message}. The plugin will do nothing until it's fixed (then use Refresh sensors detection in Fan Control, or restart it).");
         }
     }
 

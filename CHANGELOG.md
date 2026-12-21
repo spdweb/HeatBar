@@ -2,6 +2,13 @@
 
 All notable changes to HeatBar. Versions follow [semantic versioning](https://semver.org).
 
+## [Unreleased]
+
+### Changed
+
+- **Config error message.** It now says to use Fan Control's *Refresh sensors detection* after fixing HeatBar.json. The refresh restarts the plugins, so HeatBar reads the file again without closing Fan Control.
+- **Docs.** The README and setup guide say to refresh sensor detection after editing HeatBar.json, instead of restarting Fan Control.
+
 ## [0.9.1] - 2026-12-15
 
 ### Fixed

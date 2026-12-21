@@ -228,7 +228,7 @@
   <tr><td>CPU and GPU on the wrong sticks</td><td>Swap the <code>"Index": 0</code> and <code>"Index": 1</code> of the two gauges.</td></tr>
 </table>
 <div class="note"><b>What "Index" means:</b> the order OpenRGB lists your RAM sticks in, counting from 0. <code>"Index": 0</code> is the first stick it lists, <code>"Index": 1</code> the second. That order can change if you add or remove a stick. To lock a gauge to one exact stick, use its <b>Location</b> (its SMBus address) instead: run <code>.\HeatBarProbe list</code>, copy the stick's Location, and write <code>"Device": { "Location": "I2C: PawnIO SMBus PIIX4 0, address 0x58" }</code> with your own text in the quotes.</div>
-<p class="small">After editing <code>HeatBar.json</code>, copy it into the Plugins folder again and restart Fan Control.</p>
+<p class="small">After editing <code>HeatBar.json</code>, copy it into the Plugins folder again, then use <b>Refresh sensors detection</b> in Fan Control so HeatBar reads it again (restarting Fan Control works too).</p>
 </section>
 
 <!-- ============================== PART 4 CURVES ============================== -->
@@ -315,7 +315,7 @@
 <!-- ============================== CUSTOMIZE ============================== -->
 <section class="part">
 <h2>Customize the look</h2>
-<p>All of these go in <code>HeatBar.json</code>, inside each gauge's <code>{ ... }</code> block (except <code>SmoothFill</code>, which goes near the top of the file). After a change, copy the file into the Plugins folder again and restart Fan Control.</p>
+<p>All of these go in <code>HeatBar.json</code>, inside each gauge's <code>{ ... }</code> block (except <code>SmoothFill</code>, which goes near the top of the file). After a change, copy the file into the Plugins folder again and use <b>Refresh sensors detection</b> in Fan Control. You don't have to close Fan Control: the refresh restarts its plugins, and HeatBar reads the file again.</p>
 
 <h3>Gauge style</h3>
 <table>
@@ -412,7 +412,7 @@
   <li>Every gauge line ends with a <b>comma</b> except the last one.</li>
   <li>Any setting from <i>Customize the look</i> can go inside a gauge's <code>{ ... }</code>, for example <code>"FillFrom": "LastLed"</code>.</li>
 </ul>
-<p>Copy the file into the Plugins folder again and restart Fan Control. The new cards appear next to the others: give each one a curve and switch it on, just like in Part 4. Run <code>.\HeatBarProbe identify 20</code> to see which stick is which: gauges 1 to 4 light up <b>blue</b>, <b>magenta</b>, <b>cyan</b> and <b>yellow</b>.</p>
+<p>Copy the file into the Plugins folder again and use <b>Refresh sensors detection</b> in Fan Control. The new cards appear next to the others: give each one a curve and switch it on, just like in Part 4. Run <code>.\HeatBarProbe identify 20</code> to see which stick is which: gauges 1 to 4 light up <b>blue</b>, <b>magenta</b>, <b>cyan</b> and <b>yellow</b>.</p>
 <div class="note"><b>Only one RGB stick?</b> Delete the second gauge's line, and the comma before it. Then only the CPU card appears.</div>
 <div class="warn"><b>Add new gauges at the end of the list.</b> Fan Control remembers which curve goes on which gauge card by the gauge's place in the list (first, second, third...), not by its name. Renaming a gauge is safe. Moving a gauge up or down, or deleting one that isn't last, shifts every gauge after it onto the wrong curve. If you do, check each HeatBar card in Fan Control and pick the right curve again.</div>
 

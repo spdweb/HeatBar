@@ -256,7 +256,7 @@ Notes:
 - LEDs on a gauge device that are outside the gauge's range keep the colors they had when the gauges turned on.
 - Several gauges can share one device (for example, two halves of an LED strip).
 - Colors are six hex digits, `RRGGBB`.
-- Changes to the file take effect after restarting Fan Control.
+- Changes to the file take effect after Fan Control's **Refresh sensors detection**, which restarts its plugins so HeatBar reads the file again. You don't have to close Fan Control. Restarting Fan Control works too.
 - Devices that no gauge uses are never touched while the gauges show.
 
 ### Example: four RAM sticks
