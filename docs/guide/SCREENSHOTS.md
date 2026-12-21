@@ -23,6 +23,7 @@ Tips: use **Win + Shift + S** to snip a window or region. PNG for screens, JPG f
 | `41-curve-linear.png` | 4.2 | A linear gauge curve with its min/max |
 | `42-controls-assigned.png` | 4.3 | The HeatBar cards with curves selected and switched on |
 | `43-control-card-settings.png` | 4.3 | A control card's settings showing Step up / Step down, Offset, Minimum |
+| `33-refresh-button.png` | 3.4 | Fan Control's top-right buttons, with **Refresh sensors detection** (round arrow) circled |
 | `44-curve-mix.png` | 4.4 | A Mix curve with two triggers and function **Max** |
 | `45-add-menu.png` | 4.5 | The **+** menu open, showing Custom Sensors and Curves (Flat among them) |
 | `46-curve-flat.png` | 4.5 | A Flat curve with Fan speed at 100 % |

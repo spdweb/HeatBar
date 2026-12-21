@@ -228,7 +228,8 @@
   <tr><td>CPU and GPU on the wrong sticks</td><td>Swap the <code>"Index": 0</code> and <code>"Index": 1</code> of the two gauges.</td></tr>
 </table>
 <div class="note"><b>What "Index" means:</b> the order OpenRGB lists your RAM sticks in, counting from 0. <code>"Index": 0</code> is the first stick it lists, <code>"Index": 1</code> the second. That order can change if you add or remove a stick. To lock a gauge to one exact stick, use its <b>Location</b> (its SMBus address) instead: run <code>.\HeatBarProbe list</code>, copy the stick's Location, and write <code>"Device": { "Location": "I2C: PawnIO SMBus PIIX4 0, address 0x58" }</code> with your own text in the quotes.</div>
-<p class="small">After editing <code>HeatBar.json</code>, copy it into the Plugins folder again, then use <b>Refresh sensors detection</b> in Fan Control so HeatBar reads it again (restarting Fan Control works too).</p>
+<p>After editing <code>HeatBar.json</code>, copy it into the Plugins folder again, then click <b>Refresh sensors detection</b> in Fan Control: the round arrow at the top right of the window, left of the other two buttons. Fan Control restarts its plugins and HeatBar reads the file again, so you don't have to close Fan Control (restarting it works too). Use the same button after any change to <code>HeatBar.json</code>.</p>
+<figure class="shot" data-file="33-refresh-button.png"><img src="images/33-refresh-button.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>Refresh sensors detection (circled), top right of Fan Control</figcaption></figure>
 </section>
 
 <!-- ============================== PART 4 CURVES ============================== -->
