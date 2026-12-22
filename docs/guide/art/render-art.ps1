@@ -20,7 +20,12 @@ $shots = @(
     @{ File = '01-ram-idle.png';          Query = "?idle=$IdleColor" },
     @{ File = '02-thumb-redline.png';     Query = "?left=$Left&right=$Right&thumb=1"; Thumb = $true },
     @{ File = '03-thumb-thermometer.png'; Query = "?mode=thermo&left=50&right=80&thumb=1"; Thumb = $true },
-    @{ File = '04-thumb-split.png';       Query = "?mode=split&lb=60&lt=40&rb=80&rt=20&thumb=1"; Thumb = $true }
+    @{ File = '04-thumb-split.png';       Query = "?mode=split&lb=60&lt=40&rb=80&rt=20&thumb=1"; Thumb = $true },
+    # Color schemes for "Match your build" (Thermometer with FillColor / EmptyColor / EmptyBrightness).
+    @{ File = '05-scheme-ice.png';        Query = "?mode=thermo&left=45&right=75&fill=00A0FF&empty=FFFFFF&eb=10&thumb=1"; Thumb = $true },
+    @{ File = '06-scheme-purple.png';     Query = "?mode=thermo&left=45&right=75&fill=A000FF&empty=FF1493&eb=15&thumb=1"; Thumb = $true },
+    @{ File = '07-scheme-white.png';      Query = "?mode=thermo&left=45&right=75&fill=FFFFFF&eb=0&thumb=1"; Thumb = $true },
+    @{ File = '08-scheme-sunset.png';     Query = "?mode=thermo&left=45&right=75&fill=FF2000&empty=FFA000&eb=20&thumb=1"; Thumb = $true }
 )
 Add-Type -AssemblyName System.Drawing
 foreach ($s in $shots) {

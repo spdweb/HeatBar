@@ -10,6 +10,8 @@ Get the `HeatBar-<version>.zip` file under **Assets**. It includes the plugin an
 - **Under load** (for example, the GPU warms up when a game starts): the sticks switch to gauges that fill up from the bottom as the temperature rises.
 - **Cooled down:** the normal lighting comes back.
 
+**The colors are up to you.** Idle is whatever lighting you already use (the orange in the pictures is just one person's setup), and Thermometer gauges can fill and empty in any colors to match your build. See [Match your build](#match-your-build).
+
 By default, stick 1 shows the CPU temperature and stick 2 the GPU temperature. You can have any number of gauges, on any OpenRGB device, zone or LED range.
 
 ## Gauge styles
@@ -79,6 +81,50 @@ Example: the CPU stick's empty part in dim purple, and the GPU stick's in white 
   }
 ]
 ```
+
+### Match your build
+
+A Thermometer gauge can use **any two colors**: `FillColor` for the part that fills up, and `EmptyColor` for the rest, with `EmptyBrightness` to dim it. Pick colors that match the rest of your lighting. (Redline always climbs green, yellow, red, like shift lights; only its empty color can change.)
+
+| Ice blue | Purple haze | Stealth white | Sunset |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/guide/images/05-scheme-ice.png" width="140" alt="Blue gauges on dim white"> | <img src="docs/guide/images/06-scheme-purple.png" width="140" alt="Purple gauges on dim pink"> | <img src="docs/guide/images/07-scheme-white.png" width="140" alt="White gauges, dark when empty"> | <img src="docs/guide/images/08-scheme-sunset.png" width="140" alt="Red-orange gauges on dim amber"> |
+
+Copy a scheme's settings into each gauge's `{ ... }` block, next to `"Style": "Thermometer"`:
+
+| Scheme | Settings |
+|---|---|
+| Ice blue | `"FillColor": "00A0FF", "EmptyColor": "FFFFFF", "EmptyBrightness": 10` |
+| Purple haze | `"FillColor": "A000FF", "EmptyColor": "FF1493", "EmptyBrightness": 15` |
+| Stealth white | `"FillColor": "FFFFFF", "EmptyBrightness": 0` |
+| Sunset | `"FillColor": "FF2000", "EmptyColor": "FFA000", "EmptyBrightness": 20` |
+
+Example: both sticks in Ice blue:
+
+```jsonc
+"Gauges": [
+  {
+    "ControlName": "HeatBar - CPU",
+    "Device": { "Type": "DRAM", "Index": 0 },
+    "Style": "Thermometer",
+    "FillColor": "00A0FF",
+    "EmptyColor": "FFFFFF",
+    "EmptyBrightness": 10
+  },
+  {
+    "ControlName": "HeatBar - GPU",
+    "Device": { "Type": "DRAM", "Index": 1 },
+    "Style": "Thermometer",
+    "FillColor": "00A0FF",
+    "EmptyColor": "FFFFFF",
+    "EmptyBrightness": 10
+  }
+]
+```
+
+Colors are six hex digits, `RRGGBB`, the same codes OpenRGB shows in its color picker. Each gauge has its own colors, so the two sticks don't have to match. Your idle lighting is separate: it's whatever OpenRGB profile or color you set in the `Idle` section.
+
+### Smooth fill
 
 With `"SmoothFill": true` (the default), the next LED fades in gradually as the temperature approaches it, so the gauge creeps up the bar instead of jumping one LED at a time.
 

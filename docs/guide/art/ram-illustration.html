@@ -8,6 +8,7 @@
   Query string: ?left=70&right=100   gauge percent per stick (left = GPU, right = CPU)
                 ?idle=FF5A00         both sticks one solid color (normal lighting)
                 ?mode=thermo&left=50&right=80        Thermometer style (green, filling with red)
+                  &fill=00A0FF&empty=FFFFFF&eb=10    ...with FillColor, EmptyColor and EmptyBrightness
                 ?mode=split&lb=60&lt=40&rb=80&rt=20  four 5-LED Thermometer gauges, two per stick
                                                      (l/r = left/right stick, b/t = bottom/top half)
                 &thumb=1             no labels (for the thumbnails)
@@ -93,7 +94,10 @@ function gauge(percent) {        // index 0 = bottom
 function hex(s) { return [0, 2, 4].map(k => parseInt(s.substr(k, 2), 16)); }
 
 // --- Thermometer (GaugeRenderer.Render) with SmoothFill: green empty, red fill, 8 blend steps ---
-const T_EMPTY = [0, 255, 0], T_FILL = [255, 0, 0], BLEND_STEPS = 8;
+const q = new URLSearchParams(location.search);
+const BLEND_STEPS = 8;
+const T_FILL = hex(q.get('fill') ?? 'FF0000');
+const T_EMPTY = hex(q.get('empty') ?? '00FF00').map(v => Math.round(v * +(q.get('eb') ?? 100) / 100));
 function thermo(percent, n) {    // index 0 = bottom
   const level = Math.max(0, Math.min(100, percent)) / 100 * n;
   const full = Math.floor(level);
@@ -108,7 +112,6 @@ function thermo(percent, n) {    // index 0 = bottom
 }
 
 // --- Scene ---
-const q = new URLSearchParams(location.search);
 const idle = q.get('idle');
 const mode = q.get('mode') || 'redline';
 const num = (k, d) => +(q.get(k) ?? d);

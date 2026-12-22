@@ -47,6 +47,8 @@
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
   .three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10pt; max-width: 5.4in; margin: 0 auto; }
   .three figure.shot img { max-height: 2in; }
+  .four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8pt; max-width: 5.6in; margin: 0 auto; }
+  .four figure.shot img { max-height: 1.6in; }
   .small { font-size: 9.5pt; color: var(--muted); }
   .check li { list-style: "\2610  "; }
 </style>
@@ -86,9 +88,10 @@
 <p>Most of the time your RAM keeps its normal lighting. When you start a game and your computer warms up, the light bars on your RAM sticks turn into <b>temperature gauges</b>: for example, one stick shows the CPU temperature and the other the GPU temperature. The hotter it gets, the higher the gauge climbs. When everything cools down, your normal lighting comes back by itself.</p>
 
 <div class="two">
-  <figure class="shot" data-file="01-ram-idle.png"><img src="images/01-ram-idle.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>Idle: your normal lighting</figcaption></figure>
+  <figure class="shot" data-file="01-ram-idle.png"><img src="images/01-ram-idle.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>Idle: your normal lighting (here, orange)</figcaption></figure>
   <figure class="shot" data-file="00-ram-gauges.png"><img src="images/00-ram-gauges.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>Gaming: the gauges</figcaption></figure>
 </div>
+<p><b>The colors are up to you.</b> Idle is whatever lighting you already use: the orange here is just one setup. The gauges can be changed too: Thermometer gauges fill and empty in any colors you like, so they can match your build (see <i>Match your build</i> in <i>Customize the look</i>).</p>
 
 <h3>How the pieces fit together</h3>
 <p>HeatBar uses two free programs that work together:</p>
@@ -377,6 +380,43 @@
   }
 ]</code></pre>
 <p class="small">Every line inside a block needs a comma after it except the last one. The settings in the other tables on this page go in the same place, except <code>SmoothFill</code> (see Other settings).</p>
+
+<h3>Match your build</h3>
+<p>A Thermometer gauge can use <b>any two colors</b>: <code>FillColor</code> for the part that fills up, and <code>EmptyColor</code> for the rest, with <code>EmptyBrightness</code> to dim it. Pick colors that match the rest of your lighting. (Redline always climbs green, yellow, red, like shift lights; only its empty color can change.)</p>
+<div class="four">
+  <figure class="shot" data-file="05-scheme-ice.png"><img src="images/05-scheme-ice.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>Ice blue</figcaption></figure>
+  <figure class="shot" data-file="06-scheme-purple.png"><img src="images/06-scheme-purple.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>Purple haze</figcaption></figure>
+  <figure class="shot" data-file="07-scheme-white.png"><img src="images/07-scheme-white.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>Stealth white</figcaption></figure>
+  <figure class="shot" data-file="08-scheme-sunset.png"><img src="images/08-scheme-sunset.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>Sunset</figcaption></figure>
+</div>
+<p>Copy a scheme's settings into each gauge's <code>{ ... }</code> block, next to <code>"Style": "Thermometer"</code>:</p>
+<table>
+  <tr><th style="width:22%">Scheme</th><th>Settings</th></tr>
+  <tr><td>Ice blue</td><td><code>"FillColor": "00A0FF", "EmptyColor": "FFFFFF", "EmptyBrightness": 10</code></td></tr>
+  <tr><td>Purple haze</td><td><code>"FillColor": "A000FF", "EmptyColor": "FF1493", "EmptyBrightness": 15</code></td></tr>
+  <tr><td>Stealth white</td><td><code>"FillColor": "FFFFFF", "EmptyBrightness": 0</code></td></tr>
+  <tr><td>Sunset</td><td><code>"FillColor": "FF2000", "EmptyColor": "FFA000", "EmptyBrightness": 20</code></td></tr>
+</table>
+<p><b>Example:</b> both sticks in Ice blue:</p>
+<pre><code>"Gauges": [
+  {
+    "ControlName": "HeatBar - CPU",
+    "Device": { "Type": "DRAM", "Index": 0 },
+    "Style": "Thermometer",
+    "FillColor": "00A0FF",
+    "EmptyColor": "FFFFFF",
+    "EmptyBrightness": 10
+  },
+  {
+    "ControlName": "HeatBar - GPU",
+    "Device": { "Type": "DRAM", "Index": 1 },
+    "Style": "Thermometer",
+    "FillColor": "00A0FF",
+    "EmptyColor": "FFFFFF",
+    "EmptyBrightness": 10
+  }
+]</code></pre>
+<p class="small">Colors are six hex digits, <code>RRGGBB</code>, the same codes OpenRGB shows in its color picker. Each gauge has its own colors, so the two sticks don't have to match. Your idle lighting is separate: it's whatever OpenRGB profile or color you set in the <code>Idle</code> section.</p>
 
 <h3>Other settings</h3>
 <table>
