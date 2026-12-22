@@ -174,7 +174,7 @@ The plugin is careful with the RAM's SMBus, which other software uses as well:
 
 ## Requirements
 
-- Windows, with **Fan Control** V289 or newer (the .NET 10 build)
+- Windows, with **Fan Control** V289 or newer (the .NET 10 build; tested with V290)
 - **OpenRGB** 1.0 or newer (tested with 1.1), with the **SDK server** running (default port 6742). Running OpenRGB as a service with the SDK server enabled works well. Older versions reach RAM through the WinRing0 driver, which Windows Defender flags as vulnerable; 1.0 and later use the PawnIO driver instead.
 - RGB devices that OpenRGB can control in **Direct** mode
 
