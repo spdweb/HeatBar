@@ -119,10 +119,11 @@
 
 <h3>1.1 Install OpenRGB</h3>
 <ol class="steps">
-  <li>Go to <b>openrgb.org</b>, open <b>Download</b>, and get the Windows version.</li>
+  <li>Go to <b>openrgb.org</b>, open <b>Download</b>, and get the Windows version: <b>1.0 or newer</b>.</li>
   <li>Install it (or unzip it to a folder you'll keep, for example <code>C:\OpenRGB</code>).</li>
-  <li>Start OpenRGB. The first time, it searches for your RGB hardware; this can take a minute. If Windows asks to install a driver it needs to reach your RAM, allow it.</li>
+  <li>Start OpenRGB. The first time, it searches for your RGB hardware; this can take a minute. If Windows asks to install the <b>PawnIO</b> driver, allow it: that's how OpenRGB reaches your RAM.</li>
 </ol>
+<div class="warn"><b>Don't use OpenRGB older than 1.0.</b> Older versions reach your RAM through the WinRing0 driver, which Windows Defender flags as vulnerable. OpenRGB 1.0 and later use PawnIO instead.</div>
 
 <h3>1.2 Check that your RAM shows up</h3>
 <ol class="steps">
