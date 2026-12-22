@@ -4,6 +4,10 @@ All notable changes to HeatBar. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+### Added
+
+- **Starting point (`BaseGlow`).** When the gauges turn on, each gauge's bottom LED now glows at half brightness in its fill color, even at 0 %, so you can see where every gauge starts. Set `"BaseGlow"` per gauge: 0 turns it off, 100 lights the bottom LED fully. Default 50.
+
 ### Changed
 
 - **Config error message.** It now says to use Fan Control's *Refresh sensors detection* after fixing HeatBar.json. The refresh restarts the plugins, so HeatBar reads the file again without closing Fan Control.

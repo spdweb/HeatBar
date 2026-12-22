@@ -110,6 +110,8 @@ public sealed class HeatBarConfig
             if (!names.Add(g.ControlName)) throw new InvalidDataException($"Control name '{g.ControlName}' is used twice");
             if (g.EmptyBrightness is < 0 or > 100)
                 throw new InvalidDataException($"Gauge '{g.ControlName}': EmptyBrightness must be between 0 and 100");
+            if (g.BaseGlow is < 0 or > 100)
+                throw new InvalidDataException($"Gauge '{g.ControlName}': BaseGlow must be between 0 and 100");
             g.EffectiveEmptyColor();
             RgbColor.Parse(g.FillColor);
             if (g.FirstLed < 0 || g.LedCount < 0) throw new InvalidDataException($"Gauge '{g.ControlName}': FirstLed and LedCount can't be negative");
@@ -187,6 +189,12 @@ public sealed class GaugeConfig
     /// Default: 15 for Redline's default white; otherwise 100.
     /// </summary>
     public double? EmptyBrightness { get; set; }
+
+    /// <summary>
+    /// Brightness in percent of the gauge's bottom LED, in its fill color, while the reading is below one LED,
+    /// so the gauge shows a starting point as soon as it turns on (0 = off, 100 = fully lit). Both styles. Default 50.
+    /// </summary>
+    public double BaseGlow { get; set; } = 50;
 
     /// <summary>Thermometer style only: color that fills the gauge.</summary>
     public string FillColor { get; set; } = "FF0000";

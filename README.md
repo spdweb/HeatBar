@@ -124,6 +124,10 @@ Example: both sticks in Ice blue:
 
 Colors are six hex digits, `RRGGBB`, the same codes OpenRGB shows in its color picker. Each gauge has its own colors, so the two sticks don't have to match. Your idle lighting is separate: it's whatever OpenRGB profile or color you set in the `Idle` section.
 
+### Starting point
+
+As soon as the gauges turn on, each gauge's **bottom LED glows** at half brightness in its fill color (green for Redline, the `FillColor` for Thermometer), even at 0%. That shows where each gauge starts, which helps most when a stick is split into two gauges. Once the reading passes the first LED, the gauge fills as usual. Change it per gauge with `"BaseGlow"`: `0` turns it off, `100` lights the bottom LED fully.
+
 ### Smooth fill
 
 With `"SmoothFill": true` (the default), the next LED fades in gradually as the temperature approaches it, so the gauge creeps up the bar instead of jumping one LED at a time.
@@ -296,6 +300,8 @@ This doesn't tell you which end of the light bar is the "bottom"; use `simulate`
                                    // default white (Redline) or green (Thermometer)
       "EmptyBrightness": null,     // empty part's brightness in %, both styles: 0 = off, 100 = full;
                                    // default 15 for Redline's white, otherwise 100 (including your own EmptyColor)
+      "BaseGlow": 50,              // bottom LED's brightness in % at 0 %, in its fill color, both styles:
+                                   // a starting point as soon as the gauges turn on; 0 = off, 100 = fully lit
       "FillColor": "FF0000"        // Thermometer only: the filling color
     }
   ]

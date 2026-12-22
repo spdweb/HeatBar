@@ -11,17 +11,19 @@ public static class GaugeRenderer
     public static void Render(Span<RgbColor> leds, double percent, GaugeConfig gauge, RgbColor empty, RgbColor fill, bool smoothFill)
     {
         var bottomIsFirst = gauge.FillFrom == FillFrom.FirstLed;
+        var baseGlow = Math.Clamp(gauge.BaseGlow, 0, 100) / 100.0;
         if (gauge.Style == GaugeStyle.Redline)
-            RenderRedline(leds, percent, empty, bottomIsFirst, gauge.Blend == RedlineBlend.Smooth, smoothFill);
+            RenderRedline(leds, percent, empty, bottomIsFirst, gauge.Blend == RedlineBlend.Smooth, smoothFill, baseGlow);
         else
-            Render(leds, percent, empty, fill, bottomIsFirst, smoothFill);
+            Render(leds, percent, empty, fill, bottomIsFirst, smoothFill, baseGlow);
     }
 
     /// <summary>
     /// Thermometer style: paints one gauge into <paramref name="leds"/>: LEDs from the bottom up to
     /// round(percent × count) get the fill color, the rest the empty color.
     /// </summary>
-    public static void Render(Span<RgbColor> leds, double percent, RgbColor empty, RgbColor fill, bool bottomIsFirst, bool smooth)
+    /// <param name="baseGlow">0..1: the bottom LED shows at least this much of the fill color (a starting point at 0 %).</param>
+    public static void Render(Span<RgbColor> leds, double percent, RgbColor empty, RgbColor fill, bool bottomIsFirst, bool smooth, double baseGlow = 0)
     {
         var count = leds.Length;
         if (count == 0) return;
@@ -41,10 +43,9 @@ public static class GaugeRenderer
 
         for (var i = 0; i < count; i++)
         {
-            RgbColor c;
-            if (i < full) c = fill;
-            else if (i == full && partial > 0) c = RgbColor.Lerp(empty, fill, partial);
-            else c = empty;
+            var t = i < full ? 1 : i == full ? partial : 0;
+            if (i == 0) t = Math.Max(t, baseGlow);
+            var c = t >= 1 ? fill : t > 0 ? RgbColor.Lerp(empty, fill, t) : empty;
             leds[bottomIsFirst ? i : count - 1 - i] = c;
         }
     }
@@ -55,7 +56,8 @@ public static class GaugeRenderer
     /// With <paramref name="smooth"/> the color shifts gradually along the bar instead of in three bands.
     /// </summary>
     /// <param name="fade">Fade the next LED in from <paramref name="empty"/> as the level approaches it, instead of switching it on at once.</param>
-    public static void RenderRedline(Span<RgbColor> leds, double percent, RgbColor empty, bool bottomIsFirst, bool smooth, bool fade = false)
+    /// <param name="baseGlow">0..1: the bottom LED shows at least this much of its color (a starting point at 0 %).</param>
+    public static void RenderRedline(Span<RgbColor> leds, double percent, RgbColor empty, bool bottomIsFirst, bool smooth, bool fade = false, double baseGlow = 0)
     {
         var count = leds.Length;
         if (count == 0) return;
@@ -75,10 +77,10 @@ public static class GaugeRenderer
 
         for (var i = 0; i < count; i++)
         {
-            RgbColor c;
-            if (i < lit) c = RedlineColor(i, count, smooth);
-            else if (i == lit && partial > 0) c = FadeIn(empty, RedlineColor(i, count, smooth), partial);
-            else c = empty;
+            var color = RedlineColor(i, count, smooth);
+            var t = i < lit ? 1 : i == lit && partial > 0 ? FadeAmount(partial) : 0;
+            if (i == 0) t = Math.Max(t, baseGlow);
+            var c = t >= 1 ? color : t > 0 ? RgbColor.Lerp(empty, color, t) : empty;
             leds[bottomIsFirst ? i : count - 1 - i] = c;
         }
     }
@@ -91,10 +93,13 @@ public static class GaugeRenderer
     /// <see cref="FadeSteps"/> steps. The curve is squared because LEDs look much brighter than their value at
     /// low levels; without it the LED seems to jump to full almost immediately.
     /// </summary>
-    public static RgbColor FadeIn(RgbColor from, RgbColor to, double t)
+    public static RgbColor FadeIn(RgbColor from, RgbColor to, double t) => RgbColor.Lerp(from, to, FadeAmount(t));
+
+    /// <summary>How far <see cref="FadeIn"/> mixes toward the target color for <paramref name="t"/> (0..1).</summary>
+    public static double FadeAmount(double t)
     {
         t = Math.Round(Math.Clamp(t, 0, 1) * FadeSteps) / FadeSteps;
-        return RgbColor.Lerp(from, to, t * t);
+        return t * t;
     }
 
     /// <summary>Smooth Redline: position along the bar (0..1) from which it's pure red.</summary>
