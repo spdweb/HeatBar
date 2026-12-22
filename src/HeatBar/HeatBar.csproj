@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>FanControl.HeatBar</AssemblyName>
     <RootNamespace>HeatBar</RootNamespace>
-    <Version>0.9.1</Version>
+    <Version>0.9.2</Version>
     <Product>HeatBar for Fan Control</Product>
     <Description>Fan Control plugin that turns RGB RAM light bars into temperature gauges through the OpenRGB SDK.</Description>
     <Copyright>MIT License</Copyright>

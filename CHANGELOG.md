@@ -2,7 +2,7 @@
 
 All notable changes to HeatBar. Versions follow [semantic versioning](https://semver.org).
 
-## [Unreleased]
+## [0.9.2] - 2026-12-21
 
 ### Added
 
@@ -11,7 +11,7 @@ All notable changes to HeatBar. Versions follow [semantic versioning](https://se
 ### Changed
 
 - **Config error message.** It now says to use Fan Control's *Refresh sensors detection* after fixing HeatBar.json. The refresh restarts the plugins, so HeatBar reads the file again without closing Fan Control.
-- **Docs.** The README and setup guide say to refresh sensor detection after editing HeatBar.json, instead of restarting Fan Control.
+- **Docs.** The README and setup guide say to refresh sensor detection after editing HeatBar.json, instead of restarting Fan Control, with a picture of the button. New in the docs: a *Match your build* section with ready-made color schemes, thumbnails of each gauge style and of four gauges on two sticks, how to keep the gauges on all the time, examples showing where each setting goes, and a reminder to save your Fan Control configuration.
 
 ## [0.9.1] - 2026-12-15
 
@@ -35,5 +35,6 @@ First public release.
 - HeatBarProbe helper: list devices, identify sticks, simulate and sweep gauges.
 - Step-by-step setup guide (PDF).
 
+[0.9.2]: https://github.com/spdweb/HeatBar/releases/tag/v0.9.2
 [0.9.1]: https://github.com/spdweb/HeatBar/releases/tag/v0.9.1
 [0.9.0]: https://github.com/spdweb/HeatBar/releases/tag/v0.9.0
