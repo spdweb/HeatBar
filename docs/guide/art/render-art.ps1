@@ -14,10 +14,15 @@ New-Item -ItemType Directory -Force $images | Out-Null
 $profile = Join-Path $env:TEMP 'heatbar-art-edge'
 $uri     = [Uri]::new($html).AbsoluteUri
 
+# Thumb = $true: no labels, cropped to the board (the sticks only), for the small style examples.
 $shots = @(
-    @{ File = '00-ram-gauges.png'; Query = "?left=$Left&right=$Right" },
-    @{ File = '01-ram-idle.png';   Query = "?idle=$IdleColor" }
+    @{ File = '00-ram-gauges.png';        Query = "?left=$Left&right=$Right" },
+    @{ File = '01-ram-idle.png';          Query = "?idle=$IdleColor" },
+    @{ File = '02-thumb-redline.png';     Query = "?left=$Left&right=$Right&thumb=1"; Thumb = $true },
+    @{ File = '03-thumb-thermometer.png'; Query = "?mode=thermo&left=50&right=80&thumb=1"; Thumb = $true },
+    @{ File = '04-thumb-split.png';       Query = "?mode=split&lb=60&lt=40&rb=80&rt=20&thumb=1"; Thumb = $true }
 )
+Add-Type -AssemblyName System.Drawing
 foreach ($s in $shots) {
     $out = Join-Path (Resolve-Path $images).Path $s.File
     if (Test-Path $out) { Remove-Item $out }
@@ -25,5 +30,14 @@ foreach ($s in $shots) {
         '--headless', '--disable-gpu', '--hide-scrollbars', "--user-data-dir=$profile",
         '--window-size=1200,800', '--virtual-time-budget=2000',
         "--screenshot=$out", "$uri$($s.Query)")
-    if (Test-Path $out) { "Wrote $out" } else { Write-Warning "Edge did not write $out" }
+    if (-not (Test-Path $out)) { Write-Warning "Edge did not write $out"; continue }
+    if ($s.Thumb) {
+        # The board sits at 330,90 and is 540 x 600 in ram-illustration.html.
+        $full = [System.Drawing.Bitmap]::FromFile($out)
+        $crop = $full.Clone([System.Drawing.Rectangle]::new(330, 90, 540, 600), $full.PixelFormat)
+        $full.Dispose()
+        $crop.Save($out, [System.Drawing.Imaging.ImageFormat]::Png)
+        $crop.Dispose()
+    }
+    "Wrote $out"
 }

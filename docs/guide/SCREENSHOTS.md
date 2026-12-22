@@ -11,6 +11,9 @@ Tips: use **Win + Shift + S** to snip a window or region. PNG for screens, JPG f
 |---|---|---|
 | `00-ram-gauges.png` | Cover and intro | Done: illustration made by `art\render-art.ps1` (no photo needed) |
 | `01-ram-idle.png` | Intro | Done: illustration made by `art\render-art.ps1` (no photo needed) |
+| `02-thumb-redline.png` | Customize: Gauge style | Done: thumbnail made by `art\render-art.ps1` |
+| `03-thumb-thermometer.png` | Customize: Gauge style | Done: thumbnail made by `art\render-art.ps1` |
+| `04-thumb-split.png` | Customize: Gauge style | Done: thumbnail made by `art\render-art.ps1` (two 5-LED gauges per stick) |
 | `10-openrgb-devices-ram.png` | 1.2 | OpenRGB **Devices** tab with a RAM stick selected |
 | `11-openrgb-save-profile.png` | 1.3 | The **Save Profile** button / dialog with the name `Normal` |
 | `12-openrgb-sdk-client.png` | 1.4 | **SDK Server** tab with the server running on port 6742 |

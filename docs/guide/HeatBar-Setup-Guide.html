@@ -45,6 +45,8 @@
   .toc { text-align: left; max-width: 4.5in; margin: 28pt auto 0; }
   .toc li { margin: 2pt 0; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+  .three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10pt; max-width: 5.4in; margin: 0 auto; }
+  .three figure.shot img { max-height: 2in; }
   .small { font-size: 9.5pt; color: var(--muted); }
   .check li { list-style: "\2610  "; }
 </style>
@@ -326,6 +328,11 @@
   <tr><td><code>"Style": "Redline"</code><br><code>"Blend": "Thirds"</code></td><td>Same, but in three solid bands: green, yellow, red.</td></tr>
   <tr><td><code>"Style": "Thermometer"</code></td><td>Green bar that fills with red from the bottom, like a mercury thermometer. Colors set with <code>EmptyColor</code> and <code>FillColor</code>.</td></tr>
 </table>
+<div class="three">
+  <figure class="shot" data-file="02-thumb-redline.png"><img src="images/02-thumb-redline.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>Redline: GPU 70 %, CPU 100 %</figcaption></figure>
+  <figure class="shot" data-file="03-thumb-thermometer.png"><img src="images/03-thumb-thermometer.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>Thermometer: GPU 50 %, CPU 80 %</figcaption></figure>
+  <figure class="shot" data-file="04-thumb-split.png"><img src="images/04-thumb-split.png" alt="" onerror="this.parentNode.classList.add('missing')"><figcaption>Four gauges on two sticks: each stick split in half with <code>FirstLed</code> and <code>LedCount</code></figcaption></figure>
+</div>
 <p><b>Example:</b> the CPU stick as a Redline in three solid bands, and the GPU stick as a Thermometer that fills with orange instead of red:</p>
 <pre><code>"Gauges": [
   {

@@ -7,6 +7,10 @@
   Draws two RAM sticks with the exact colors HeatBar sends (Redline, Smooth blend).
   Query string: ?left=70&right=100   gauge percent per stick (left = GPU, right = CPU)
                 ?idle=FF5A00         both sticks one solid color (normal lighting)
+                ?mode=thermo&left=50&right=80        Thermometer style (green, filling with red)
+                ?mode=split&lb=60&lt=40&rb=80&rt=20  four 5-LED Thermometer gauges, two per stick
+                                                     (l/r = left/right stick, b/t = bottom/top half)
+                &thumb=1             no labels (for the thumbnails)
   Rendered to PNG by render-art.ps1.
 -->
 <style>
@@ -88,13 +92,41 @@ function gauge(percent) {        // index 0 = bottom
 }
 function hex(s) { return [0, 2, 4].map(k => parseInt(s.substr(k, 2), 16)); }
 
+// --- Thermometer (GaugeRenderer.Render) with SmoothFill: green empty, red fill, 8 blend steps ---
+const T_EMPTY = [0, 255, 0], T_FILL = [255, 0, 0], BLEND_STEPS = 8;
+function thermo(percent, n) {    // index 0 = bottom
+  const level = Math.max(0, Math.min(100, percent)) / 100 * n;
+  const full = Math.floor(level);
+  const partial = Math.round((level - full) * BLEND_STEPS) / BLEND_STEPS;
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    if (i < full) out.push(T_FILL);
+    else if (i === full && partial > 0) out.push(lerp(T_EMPTY, T_FILL, partial));
+    else out.push(T_EMPTY);
+  }
+  return out;
+}
+
 // --- Scene ---
 const q = new URLSearchParams(location.search);
 const idle = q.get('idle');
-const sticks = idle
-  ? [Array(LEDS).fill(hex(idle)), Array(LEDS).fill(hex(idle))]
-  : [gauge(+(q.get('left') ?? 70)), gauge(+(q.get('right') ?? 100))];
-const labels = idle ? ['', ''] : ['GPU', 'CPU'];
+const mode = q.get('mode') || 'redline';
+const num = (k, d) => +(q.get(k) ?? d);
+let sticks, labels = ['GPU', 'CPU'];
+if (idle) {
+  sticks = [Array(LEDS).fill(hex(idle)), Array(LEDS).fill(hex(idle))];
+  labels = ['', ''];
+} else if (mode === 'thermo') {
+  sticks = [thermo(num('left', 50), LEDS), thermo(num('right', 80), LEDS)];
+} else if (mode === 'split') {
+  const half = LEDS / 2;
+  sticks = [thermo(num('lb', 60), half).concat(thermo(num('lt', 40), half)),
+            thermo(num('rb', 80), half).concat(thermo(num('rt', 20), half))];
+  labels = ['GPU + 4', 'CPU + 3'];
+} else {
+  sticks = [gauge(num('left', 70)), gauge(num('right', 100))];
+}
+if (q.get('thumb')) labels = ['', ''];
 
 const board = document.getElementById('board');
 const css = c => `rgb(${c.join(',')})`;

@@ -21,6 +21,11 @@ Each gauge picks its own style with `"Style"` in `HeatBar.json`:
 | `Redline` (default config) | Like a race car's shift lights climbing toward the redline. The bar turns **dim white**. As the temperature rises, LEDs light up from the bottom in **green, then yellow, then red** at the top, each LED in the color of its position. `"Blend": "Smooth"` blends the colors gradually along the bar; `"Blend": "Thirds"` uses three solid bands. |
 | `Thermometer` | The bar turns **green**, and **red** fills it from the bottom, like a mercury thermometer. Colors set with `EmptyColor` and `FillColor`. |
 
+| Redline | Thermometer | Four gauges on two sticks |
+|:---:|:---:|:---:|
+| <img src="docs/guide/images/02-thumb-redline.png" width="180" alt="Two sticks as Redline gauges at 70% and 100%"> | <img src="docs/guide/images/03-thumb-thermometer.png" width="180" alt="Two sticks as Thermometer gauges at 50% and 80%"> | <img src="docs/guide/images/04-thumb-split.png" width="180" alt="Each stick split into two 5-LED Thermometer gauges"> |
+| GPU 70%, CPU 100% | GPU 50%, CPU 80% | Each stick split in half with `FirstLed` and `LedCount` |
+
 Example: the CPU stick as a Redline in three solid bands, and the GPU stick as a Thermometer that fills with orange instead of red (leave out `FillColor` to keep the red):
 
 ```jsonc
