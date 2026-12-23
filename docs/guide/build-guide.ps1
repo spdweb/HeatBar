@@ -1,5 +1,5 @@
 # Turns HeatBar-Setup-Guide.html into HeatBar-Setup-Guide.pdf with Microsoft Edge (already on Windows).
-# Screenshots go in .\images with the file names listed in SCREENSHOTS.md; missing ones show as placeholders.
+# Screenshots go in .\images with the file names used in HeatBar-Setup-Guide.html; missing ones show as placeholders.
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
