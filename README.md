@@ -128,6 +128,23 @@ Colors are six hex digits, `RRGGBB`, the same codes OpenRGB shows in its color p
 
 As soon as the gauges turn on, each gauge's **bottom LED glows** at half brightness in its fill color (green for Redline, the `FillColor` for Thermometer), even at 0%. That shows where each gauge starts, which helps most when a stick is split into two gauges. Once the reading passes the first LED, the gauge fills as usual. Change it per gauge with `"BaseGlow"`: `0` turns it off, `100` lights the bottom LED fully.
 
+**You don't need to add it to your file:** a gauge without a `BaseGlow` line uses the default, 50. To change it, put the line inside that gauge's block. For example, a dimmer starting point on the CPU stick and none on the GPU stick:
+
+```jsonc
+"Gauges": [
+  {
+    "ControlName": "HeatBar - CPU",
+    "Device": { "Type": "DRAM", "Index": 0 },
+    "BaseGlow": 30
+  },
+  {
+    "ControlName": "HeatBar - GPU",
+    "Device": { "Type": "DRAM", "Index": 1 },
+    "BaseGlow": 0
+  }
+]
+```
+
 ### Smooth fill
 
 With `"SmoothFill": true` (the default), the next LED fades in gradually as the temperature approaches it, so the gauge creeps up the bar instead of jumping one LED at a time.

@@ -7,6 +7,7 @@ All notable changes to HeatBar. Versions follow [semantic versioning](https://se
 ### Changed
 
 - **Docs.** HeatBar now asks for OpenRGB 1.0 or newer (it said 0.9). Older versions use the WinRing0 driver, which Windows Defender flags; 1.0 and later use PawnIO.
+- **Docs.** The README and setup guide show where `BaseGlow` goes, and say that it's on at 50 without being in HeatBar.json.
 
 ## [0.9.2] - 2026-12-21
 

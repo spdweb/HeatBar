@@ -419,10 +419,26 @@
 ]</code></pre>
 <p class="small">Colors are six hex digits, <code>RRGGBB</code>, the same codes OpenRGB shows in its color picker. Each gauge has its own colors, so the two sticks don't have to match. Your idle lighting is separate: it's whatever OpenRGB profile or color you set in the <code>Idle</code> section.</p>
 
+<h3>Starting point</h3>
+<p>As soon as the gauges turn on, each gauge's <b>bottom LED glows</b> at half brightness in its fill color, even at 0%, so you can see where the gauge starts. <code>BaseGlow</code> sets how bright: <code>0</code> turns it off, <code>100</code> lights the LED fully.</p>
+<p><b>You don't need to add it to your file:</b> a gauge without a <code>BaseGlow</code> line uses the default, 50. To change it, put the line inside that gauge's <code>{ ... }</code> block.</p>
+<p><b>Example:</b> a dimmer starting point on the CPU stick, and none on the GPU stick:</p>
+<pre><code>"Gauges": [
+  {
+    "ControlName": "HeatBar - CPU",
+    "Device": { "Type": "DRAM", "Index": 0 },
+    "BaseGlow": 30
+  },
+  {
+    "ControlName": "HeatBar - GPU",
+    "Device": { "Type": "DRAM", "Index": 1 },
+    "BaseGlow": 0
+  }
+]</code></pre>
+
 <h3>Other settings</h3>
 <table>
   <tr><th style="width:34%">Setting</th><th>What it does</th></tr>
-  <tr><td><code>"BaseGlow": 50</code></td><td>How brightly the gauge's bottom LED glows, in its fill color, at 0 %: a starting point as soon as the gauges turn on. Default 50 (half brightness); <code>0</code> turns it off, <code>100</code> lights it fully.</td></tr>
   <tr><td><code>"FillFrom": "LastLed"</code></td><td>Flips a gauge that fills from the top.</td></tr>
   <tr><td><code>"SmoothFill": false</code></td><td>Turns off the fade-in (top of the file); LEDs switch on one at a time instead.</td></tr>
   <tr><td><code>"Devices": [ {...}, {...} ]</code></td><td>Shows one gauge on several sticks, for example the CPU on two sticks when you have four.</td></tr>
