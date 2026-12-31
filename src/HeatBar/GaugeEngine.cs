@@ -45,6 +45,8 @@ public sealed class GaugeEngine
     private long _nextConnectAttempt;
     private bool _connectFailureLogged;
     private string _silentLogged = "";   // the skipped devices last written to the log
+    private long _nextSilentCheck;       // when to ask the skipped devices again
+    internal const int SilentCheckMs = 30_000;
     private List<ResolvedGauge> _gauges = [];
     private Dictionary<int, DeviceState> _devices = [];
     private bool _painted;          // gauges are (or may be) on the RAM, so idle must be restored
@@ -155,8 +157,11 @@ public sealed class GaugeEngine
         {
             client.DeviceListChanged = false;
             _log("OpenRGB device list changed, finding the gauge devices again");
-            ResolveDevices();
-            InvalidateSent();
+            ResolveAgain();
+        }
+        else if (client.SilentDevices.Count > 0 && Environment.TickCount64 >= _nextSilentCheck)
+        {
+            ResolveAgain();
         }
 
         float? enable;
@@ -311,10 +316,33 @@ public sealed class GaugeEngine
         foreach (var d in _devices.Values) d.LastSent = null;
     }
 
+    /// <summary>
+    /// Finds the gauge devices again. If a gauge moved to another device while the gauges are showing, the
+    /// idle lighting is restored first, so the old device does not keep a gauge; the next pass turns them on again.
+    /// </summary>
+    private void ResolveAgain()
+    {
+        var before = _devices.Keys.ToHashSet();
+        ResolveDevices();
+        InvalidateSent();
+        if (before.SetEquals(_devices.Keys)) return;
+        LogMapping();
+        if (!_painted) return;
+        RestoreIdle();
+        _painted = false;
+    }
+
+    private void LogMapping()
+    {
+        foreach (var g in _gauges)
+            _log($"Gauge '{g.Config.ControlName}' is now on OpenRGB device {_devices[g.DeviceIndex].Device}");
+    }
+
     private void ResolveDevices()
     {
         var client = _client!;
         var all = client.GetAllControllers();
+        _nextSilentCheck = Environment.TickCount64 + SilentCheckMs;
         var silent = string.Join(", ", client.SilentDevices.Order().Select(i => $"#{i}"));
         if (silent != _silentLogged)
         {

@@ -6,7 +6,7 @@ All notable changes to HeatBar. Versions follow [semantic versioning](https://se
 
 ### Fixed
 
-- **Timeout while reading the device list** ([#1](https://github.com/spdweb/HeatBar/issues/1)). One slow or silent OpenRGB device made HeatBar and HeatBarProbe give up on all of them. HeatBar now waits up to 10 seconds, asks again if a device doesn't answer, and skips any that never do. The probe and the log say which device was skipped.
+- **Timeout while reading the device list** ([#1](https://github.com/spdweb/HeatBar/issues/1)). One slow or silent OpenRGB device made HeatBar and HeatBarProbe give up on all of them. HeatBar now waits up to 30 seconds, asks again if a device doesn't answer, and skips any that never do. The plugin keeps checking for a skipped device and uses it once it answers. The probe and the log say which device was skipped.
 
 ### Changed
 

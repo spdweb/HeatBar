@@ -42,8 +42,11 @@ public sealed class OpenRgbClient : IDisposable
     /// <summary>For connecting, and for the rest of a message once its first bytes have arrived.</summary>
     public int TimeoutMs { get; set; } = 2000;
 
-    /// <summary>How long to wait in total for an answer to a request. OpenRGB can be busy with slow devices.</summary>
-    public int ReplyTimeoutMs { get; set; } = 10_000;
+    /// <summary>
+    /// How long to wait in total for an answer to a request. Just after Windows starts, OpenRGB can take
+    /// more than 10 seconds to hand over the device list on a healthy PC.
+    /// </summary>
+    public int ReplyTimeoutMs { get; set; } = 30_000;
 
     /// <summary>
     /// How long to wait before asking a device again. OpenRGB 1.1 can leave a request in its queue until
@@ -191,9 +194,10 @@ public sealed class OpenRgbClient : IDisposable
         if (_tcp == null || _stream == null) return;
         while (_tcp.Available >= 16)
         {
-            var (id, _, payload) = ReadPacket();
+            var (id, dev, _) = ReadPacket();
             if (id == (uint)PacketId.DeviceListUpdated) DeviceListChanged = true;
-            _ = payload;
+            // A skipped device answered after all: have the caller read the list again, with the full wait for it.
+            if (id == (uint)PacketId.RequestControllerData && _silent.Remove((int)dev)) DeviceListChanged = true;
         }
     }
 
