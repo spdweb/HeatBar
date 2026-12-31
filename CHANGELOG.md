@@ -4,6 +4,10 @@ All notable changes to HeatBar. Versions follow [semantic versioning](https://se
 
 ## [Unreleased]
 
+### Fixed
+
+- **Timeout while reading the device list** ([#1](https://github.com/spdweb/HeatBar/issues/1)). One slow or silent OpenRGB device made HeatBar and HeatBarProbe give up on all of them. HeatBar now waits up to 10 seconds, asks again if a device doesn't answer, and skips any that never do. The probe and the log say which device was skipped.
+
 ### Changed
 
 - **Docs.** HeatBar now asks for OpenRGB 1.0 or newer (it said 0.9). Older versions use the WinRing0 driver, which Windows Defender flags; 1.0 and later use PawnIO.

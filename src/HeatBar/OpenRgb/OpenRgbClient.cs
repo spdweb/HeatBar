@@ -39,7 +39,24 @@ public sealed class OpenRgbClient : IDisposable
     /// <summary>Set when the server reports that its device list changed. The caller clears it.</summary>
     public bool DeviceListChanged { get; set; }
 
+    /// <summary>For connecting, and for the rest of a message once its first bytes have arrived.</summary>
     public int TimeoutMs { get; set; } = 2000;
+
+    /// <summary>How long to wait in total for an answer to a request. OpenRGB can be busy with slow devices.</summary>
+    public int ReplyTimeoutMs { get; set; } = 10_000;
+
+    /// <summary>
+    /// How long to wait before asking a device again. OpenRGB 1.1 can leave a request in its queue until
+    /// the next one for the same device arrives, so asking again also gets the first one answered.
+    /// </summary>
+    public int ResendMs { get; set; } = 2000;
+
+    /// <summary>When it returns true, waiting for answers stops early.</summary>
+    public Func<bool>? Cancelled { get; set; }
+
+    /// <summary>Devices that didn't answer the last <see cref="GetAllControllers"/>, by index.</summary>
+    public IReadOnlyCollection<int> SilentDevices => _silent;
+    private readonly HashSet<int> _silent = [];
 
     public void Connect(string host, int port, string clientName)
     {
@@ -78,18 +95,58 @@ public sealed class OpenRgbClient : IDisposable
 
     public OpenRgbDevice GetController(int index)
     {
-        var payload = ProtocolVersion > 0 ? U32(ProtocolVersion) : [];
-        Send(PacketId.RequestControllerData, (uint)index, payload);
-        var data = Receive(PacketId.RequestControllerData, (uint)index);
-        return OpenRgbDevice.Parse(index, data, ProtocolVersion);
+        DrainNotifications();   // drop late answers to earlier requests, so the reply is a fresh one
+        return RequestControllers([index], ReplyTimeoutMs).TryGetValue(index, out var device)
+            ? device
+            : throw new IOException($"OpenRGB device {index} did not answer");
     }
 
+    /// <summary>
+    /// Asks for every device. A device that doesn't answer is left out and listed in <see cref="SilentDevices"/>.
+    /// Throws only if none of them answers.
+    /// </summary>
     public List<OpenRgbDevice> GetAllControllers()
     {
+        DrainNotifications();
         var count = GetControllerCount();
-        var list = new List<OpenRgbDevice>(count);
-        for (var i = 0; i < count; i++) list.Add(GetController(i));
-        return list;
+        var found = RequestControllers(Enumerable.Range(0, count), ReplyTimeoutMs);
+        _silent.Clear();
+        _silent.UnionWith(Enumerable.Range(0, count).Where(i => !found.ContainsKey(i)));
+        if (count > 0 && found.Count == 0)
+            throw new IOException($"OpenRGB lists {count} device(s), but none of them answered");
+        return found.Values.OrderBy(d => d.Index).ToList();
+    }
+
+    /// <summary>
+    /// Requests all the devices at once and collects the answers in whatever order they come, asking again
+    /// every <see cref="ResendMs"/>. Returns the devices that answered in time.
+    /// </summary>
+    private Dictionary<int, OpenRgbDevice> RequestControllers(IEnumerable<int> indexes, int timeoutMs)
+    {
+        var found = new Dictionary<int, OpenRgbDevice>();
+        var waiting = indexes.ToHashSet();
+        var start = Environment.TickCount64;
+        var nextAsk = start;
+        while (waiting.Count > 0)
+        {
+            var now = Environment.TickCount64;
+            // Devices that were silent last time get one short wait, so a dead device doesn't cost the full time again.
+            var deadline = start + (waiting.IsSubsetOf(_silent) ? Math.Min(1000, timeoutMs) : timeoutMs);
+            if (now >= deadline || Cancelled?.Invoke() == true) break;
+            if (now >= nextAsk)
+            {
+                foreach (var i in waiting)
+                    Send(PacketId.RequestControllerData, (uint)i, ProtocolVersion > 0 ? U32(ProtocolVersion) : []);
+                nextAsk = now + ResendMs;
+            }
+            if (!WaitForData((int)Math.Clamp(Math.Min(deadline, nextAsk) - now, 1, 200))) continue;
+
+            var (id, dev, payload) = ReadPacket();
+            if (id == (uint)PacketId.DeviceListUpdated) DeviceListChanged = true;
+            else if (id == (uint)PacketId.RequestControllerData && waiting.Remove((int)dev))
+                found[(int)dev] = OpenRgbDevice.Parse((int)dev, payload, ProtocolVersion);
+        }
+        return found;
     }
 
     public List<string> GetProfiles()
@@ -154,14 +211,25 @@ public sealed class OpenRgbClient : IDisposable
 
     private byte[] Receive(PacketId expected, uint deviceIndex)
     {
-        var deadline = Environment.TickCount64 + TimeoutMs;
-        while (Environment.TickCount64 < deadline)
+        var deadline = Environment.TickCount64 + ReplyTimeoutMs;
+        while (Environment.TickCount64 < deadline && Cancelled?.Invoke() != true)
         {
+            if (!WaitForData(200)) continue;
             var (id, dev, payload) = ReadPacket();
             if (id == (uint)PacketId.DeviceListUpdated) { DeviceListChanged = true; continue; }
             if (id == (uint)expected && dev == deviceIndex) return payload;
         }
         throw new IOException($"Timed out waiting for OpenRGB reply {expected}");
+    }
+
+    /// <summary>
+    /// Waits for the start of a message. Waiting here instead of inside a read means that running out of
+    /// time never leaves a message half read. Also true when the connection closed: the read then reports it.
+    /// </summary>
+    private bool WaitForData(int ms)
+    {
+        var tcp = _tcp ?? throw new IOException("Not connected to OpenRGB");
+        return tcp.Client.Poll(ms * 1000, SelectMode.SelectRead);
     }
 
     private (uint id, uint dev, byte[] payload) ReadPacket()

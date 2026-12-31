@@ -136,15 +136,30 @@ OpenRgbClient Connect(HeatBarConfig cfg)
 {
     var client = new OpenRgbClient();
     client.Connect(cfg.OpenRgb.Host, cfg.OpenRgb.Port, "HeatBar probe");
+    Console.WriteLine($"HeatBarProbe {typeof(OpenRgbClient).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]}");
     Console.WriteLine($"Connected to OpenRGB at {cfg.OpenRgb.Host}:{cfg.OpenRgb.Port}, protocol {client.ProtocolVersion}");
     return client;
+}
+
+// Reads the device list and says which devices, if any, didn't answer.
+List<OpenRgbDevice> ReadDevices(OpenRgbClient client)
+{
+    Console.WriteLine($"Reading the device list (up to {client.ReplyTimeoutMs / 1000} s if a device is slow)...");
+    var sw = System.Diagnostics.Stopwatch.StartNew();
+    var devices = client.GetAllControllers();
+    Console.WriteLine($"{devices.Count} of {devices.Count + client.SilentDevices.Count} device(s) answered in {sw.Elapsed.TotalSeconds:0.0} s");
+    foreach (var i in client.SilentDevices.Order())
+        Console.WriteLine($"  ! Device {i} did not answer, skipping it. It's number {i + 1} in OpenRGB's own device list.");
+    if (client.SilentDevices.Count > 0)
+        Console.WriteLine("  ! \"Index\" in HeatBar.json counts only the devices that answered.");
+    return devices;
 }
 
 int List()
 {
     var cfg = LoadConfig(required: false);
     using var client = Connect(cfg);
-    var devices = client.GetAllControllers();
+    var devices = ReadDevices(client);
     foreach (var d in devices)
     {
         Console.WriteLine();
@@ -170,7 +185,7 @@ int Identify(double seconds)
 {
     var cfg = LoadConfig(required: false);
     using var client = Connect(cfg);
-    var all = client.GetAllControllers();
+    var all = ReadDevices(client);
     RgbColor[] marks = [new(0, 0, 255), new(255, 0, 255), new(0, 255, 255), new(255, 255, 0)];
     string[] markNames = ["BLUE", "MAGENTA", "CYAN", "YELLOW"];
     var touched = new Dictionary<int, RgbColor[]>();
@@ -217,11 +232,11 @@ int Demo(double stageSeconds, string emptyHex, bool fade, bool fullOnly)
     var cfg = LoadConfig(required: false);
     var empty = RgbColor.Parse(emptyHex);
     using var client = Connect(cfg);
-    var all = client.GetAllControllers();
+    var all = ReadDevices(client);
     var placements = GaugeLayout.Place(cfg, all, w => Console.WriteLine("  ! " + w));
     if (placements.Count == 0) { Console.WriteLine("No gauge devices found."); return 1; }
 
-    var frames = placements.Select(p => p.Device.Index).Distinct().ToDictionary(i => i, i => all[i].Colors.ToArray());
+    var frames = placements.Select(p => p.Device.Index).Distinct().ToDictionary(i => i, i => all.First(d => d.Index == i).Colors.ToArray());
     bool Smooth(GaugePlacement p) => p.GaugeIndex % 2 == 1;
     foreach (var p in placements)
         Console.WriteLine($"Gauge '{p.Config.ControlName}' on {p.Device.Location}: {(Smooth(p) ? "SMOOTH green -> yellow -> red" : "THIRDS green / yellow / red")}");

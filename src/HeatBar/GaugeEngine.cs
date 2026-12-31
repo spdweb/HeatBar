@@ -44,6 +44,7 @@ public sealed class GaugeEngine
     private OpenRgbClient? _client;
     private long _nextConnectAttempt;
     private bool _connectFailureLogged;
+    private string _silentLogged = "";   // the skipped devices last written to the log
     private List<ResolvedGauge> _gauges = [];
     private Dictionary<int, DeviceState> _devices = [];
     private bool _painted;          // gauges are (or may be) on the RAM, so idle must be restored
@@ -274,7 +275,7 @@ public sealed class GaugeEngine
         if (now < _nextConnectAttempt) return false;
         _nextConnectAttempt = now + (long)(Math.Max(1, _config.OpenRgb.RetrySeconds) * 1000);
 
-        var client = new OpenRgbClient();
+        var client = new OpenRgbClient { Cancelled = () => _stopping };
         try
         {
             client.Connect(_config.OpenRgb.Host, _config.OpenRgb.Port, _config.OpenRgb.ClientName);
@@ -314,6 +315,14 @@ public sealed class GaugeEngine
     {
         var client = _client!;
         var all = client.GetAllControllers();
+        var silent = string.Join(", ", client.SilentDevices.Order().Select(i => $"#{i}"));
+        if (silent != _silentLogged)
+        {
+            _silentLogged = silent;
+            _log(silent == ""
+                ? "All OpenRGB devices answer again"
+                : $"OpenRGB device(s) {silent} did not answer and are skipped. \"Index\" counts only the devices that answered, so check that the gauges are on the right ones.");
+        }
         var gauges = new List<ResolvedGauge>();
         var devices = new Dictionary<int, DeviceState>();
 
